@@ -1,6 +1,6 @@
 #pragma once
 
-#include "disksys/structure.h"
+#include "devices/disk/structure.h"
 
 #define SECTORS_PER_CYLINDER (18) // Specification for CHS in a 1.44 MB floppy disk.
 

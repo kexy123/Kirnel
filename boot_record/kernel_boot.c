@@ -1,4 +1,4 @@
-#include "disksys/floppy/fdc.h"
+#include "devices/disk/floppy/fdc.h"
 #include "filesys/master.h"
 #include "interrupts/master.h"
 #include "memmgr/kernel_virtual_layout.h"

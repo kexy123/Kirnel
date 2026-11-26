@@ -1,4 +1,4 @@
-#include "disksys/structure.h"
+#include "devices/disk/structure.h"
 #include "fdc.h"
 #include "fdc_location.h"
 #include "fdc_read.h"

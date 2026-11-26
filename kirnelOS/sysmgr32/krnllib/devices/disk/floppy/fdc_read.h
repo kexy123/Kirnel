@@ -1,6 +1,6 @@
 #pragma once
 
-#include "disksys/structure.h"
+#include "devices/disk/structure.h"
 
 /// @brief The status from reading from the floppy disk; should be FLOPPY_READ_OK.
 typedef enum

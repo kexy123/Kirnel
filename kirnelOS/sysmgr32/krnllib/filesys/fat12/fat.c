@@ -1,7 +1,7 @@
 #include "cluster.h"
 #include "fat.h"
 #include "structure.h"
-#include "disksys/floppy/fdc_read.h"
+#include "devices/disk/floppy/fdc_read.h"
 
 NextClusterStatus get_next_cluster(DiskCluster *cluster)
 {

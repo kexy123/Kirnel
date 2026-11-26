@@ -1,5 +1,5 @@
 #include "fdc_location.h"
-#include "disksys/structure.h"
+#include "devices/disk/structure.h"
 
 void lba_to_chs(LogicalBlockAddress address, unsigned char *cylinder, unsigned char *head, unsigned char *sector)
 {
