@@ -9,16 +9,25 @@ namespace KirnelOS
     /// @brief A class regarding the input-output stream of this program.
     class IOStream
     {
-    public:
-        /// @brief Instantiates an input-output object.
-        IOStream();
+    protected:
+        /// @brief Puts characters at the cursor of the input-output stream.
+        /// @param str The string to put.
+        void PutStream(String str) const;
+    };
 
-        /// @brief Sends the string to the stream's output.
-        /// @param str The string to send.
-        /// @return Itself.
-        const IOStream &operator<<(String str) const;
+    /// @brief A class regarding the output stream of this program.
+    class OutputStream : IOStream
+    {
+    public:
+        /// @brief Instantiates an output stream object.
+        OutputStream();
+
+        /// @brief Outputs characters to the stream.
+        /// @param str The string to output.
+        /// @return Itself, such that this operation can be chained.
+        const OutputStream &operator<<(String str) const;
     };
 
     /// @brief An object regarding stream outputting of this program.
-    const extern IOStream StreamOut;
+    const extern OutputStream StreamOut;
 }

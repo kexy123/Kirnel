@@ -1,12 +1,21 @@
 #include "kirnelOS_api/iostream.hpp"
 
-KirnelOS::IOStream::IOStream() {}
+// IOStream class.
 
-const KirnelOS::IOStream &KirnelOS::IOStream::operator<<(String str) const
+void KirnelOS::IOStream::PutStream(String str) const
 {
     __syscall_iostream_out(str);
+}
+
+// OutputStream class.
+
+KirnelOS::OutputStream::OutputStream() {}
+
+const KirnelOS::OutputStream &KirnelOS::OutputStream::operator<<(String str) const
+{
+    PutStream(str);
 
     return *this;
 }
 
-const KirnelOS::IOStream KirnelOS::StreamOut{};
+const KirnelOS::OutputStream KirnelOS::StreamOut{};
