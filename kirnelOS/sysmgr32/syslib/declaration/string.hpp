@@ -5,7 +5,7 @@
 namespace KirnelOS
 {
     /// @brief An object that is the view of a sequence of characters.
-    class String
+    class String final
     {
     private:
         /// @brief The starting location of the string.
@@ -19,6 +19,11 @@ namespace KirnelOS
 
         /// @brief The length of the String.
         const unsigned long Length;
+
+        /// @brief Creates a reference copy of the given String object, but does not duplicate the text data.
+        /// @param string The String to copy.
+        /// @return The new String object.
+        String(const String &string);
 
         /// @brief Creates a String object from a character pointer.
         /// @param string The character pointer whose string to create.

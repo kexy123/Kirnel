@@ -12,5 +12,8 @@ unsigned long KirnelOS::String::LengthOf(const char *string)
     return string - old;
 }
 
-// Initializes the FirstChar and length fields.
+// Initializes the FirstChar and Length fields from a different String.
+KirnelOS::String::String(const KirnelOS::String &string) : FirstChar(string.FirstChar), Length(string.Length) {}
+
+// Initializes the FirstChar and Length fields from a character pointer.
 KirnelOS::String::String(const char *string) : FirstChar(string), Length(KirnelOS::String::LengthOf(string)) {}
