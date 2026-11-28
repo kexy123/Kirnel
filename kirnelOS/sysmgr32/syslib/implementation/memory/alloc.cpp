@@ -2,12 +2,12 @@
 #include "memory/memory.h"
 #include "size.hpp"
 
-void *operator new(SizeType size)
+void *operator new(KirnelOS::SizeType size)
 {
     return malloc(size);
 }
 
-void *operator new[](SizeType size)
+void *operator new[](KirnelOS::SizeType size)
 {
     return malloc(size);
 }

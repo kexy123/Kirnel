@@ -1,4 +1,7 @@
 #pragma once
 
-/// @brief Object size type.
-typedef decltype(sizeof(0UL)) SizeType;
+namespace KirnelOS
+{
+    /// @brief Object size type.
+    typedef decltype(sizeof(0UL)) SizeType;
+}
