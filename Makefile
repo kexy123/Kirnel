@@ -1,15 +1,10 @@
-export PATH := /usr/local/i386-elf/bin:$(PATH)
-
 # COMMANDS
-ELF_GCC := i386-elf-gcc
-ELF_LD := i386-elf-ld
-ELF_OBJCPY := i386-elf-objcopy
-
 NASM := nasm
 MAKE_DIR = @mkdir -p $(dir $@)
+FIND = /usr/bin/find.exe
 
 # OBJECTS
-SUBBUILD_LOCATIONS := $(shell find . -mindepth 2 -name Makefile -printf '%h\n')
+SUBBUILD_LOCATIONS := $(shell $(FIND) . -mindepth 2 -name Makefile -printf '%h\n')
 
 # DEPENDENCIES
 all: floppy.img

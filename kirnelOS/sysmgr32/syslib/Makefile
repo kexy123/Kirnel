@@ -1,25 +1,42 @@
-export PATH := /usr/local/i386-elf/bin:$(PATH)
-
 # COMMANDS
-ELF_GCC := i386-elf-gcc
-ELF_GPP := i386-elf-g++
-
+CLANG := clang
+CLANGPP := clang++
 NASM := nasm
+OBJ_COPY := llvm-objcopy
+FIND = /usr/bin/find.exe
+
 MAKE_DIR = @mkdir -p $(dir $@)
 
-C_FLAGS := -Wall -ffreestanding -nostdlib -m32 -IkirnelOS/sysmgr32/syslib/declaration -std=c23 -fdata-sections -ffunction-sections
-CPP_FLAGS := -Wall -ffreestanding -nostdlib -m32 -IkirnelOS/sysmgr32/syslib/declaration -std=c++23 -fdata-sections -ffunction-sections
+C_FLAGS := -target i386-unknown-none-elf \
+			-std=c23 \
+			-ffreestanding \
+			-Wall -Wextra \
+			-O2 \
+			-fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \
+			-MMD -MP \
+			-IkirnelOS/sysmgr32/syslib/declaration
+
+CPP_FLAGS := -target i386-unknown-none-elf \
+			-std=c++23 \
+			-ffreestanding \
+			-Wall -Wextra \
+			-O2 \
+			-fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections -fmodules-driver \
+			-MMD -MP \
+			-IkirnelOS/sysmgr32/syslib/declaration
+
+MAKE_DIR = @mkdir -p $(dir $@)
 
 # OBJECTS
-C_SOURCES := $(shell find kirnelOS/sysmgr32/syslib -name '*.c')
+C_SOURCES := $(shell $(FIND) kirnelOS/sysmgr32/syslib -name '*.c')
 C_OBJECTS := $(C_SOURCES:.c=_c.o)
 C_OBJECTS := $(C_OBJECTS:kirnelOS/sysmgr32/syslib/%=build_sub/kirnelOS/sysmgr32/syslib/%)
 
-CPP_SOURCES := $(shell find kirnelOS/sysmgr32/syslib -name '*.cpp')
+CPP_SOURCES := $(shell $(FIND) kirnelOS/sysmgr32/syslib -name '*.cpp')
 CPP_OBJECTS := $(CPP_SOURCES:.cpp=_cpp.o)
 CPP_OBJECTS := $(CPP_OBJECTS:kirnelOS/sysmgr32/syslib/%=build_sub/kirnelOS/sysmgr32/syslib/%)
 
-ASM_SOURCES := $(shell find kirnelOS/sysmgr32/syslib -name '*.asm')
+ASM_SOURCES := $(shell $(FIND) kirnelOS/sysmgr32/syslib -name '*.asm')
 ASM_OBJECTS := $(ASM_SOURCES:.asm=_asm.o)
 ASM_OBJECTS := $(ASM_OBJECTS:kirnelOS/sysmgr32/syslib/%=build_sub/kirnelOS/sysmgr32/syslib/%)
 
@@ -35,12 +52,12 @@ build_sub/kirnelOS/sysmgr32/syslib/%_asm.o: kirnelOS/sysmgr32/syslib/%.asm
 # Compile all .c to .elf files.
 build_sub/kirnelOS/sysmgr32/syslib/%_c.o: kirnelOS/sysmgr32/syslib/%.c
 	$(MAKE_DIR)
-	$(ELF_GCC) $(C_FLAGS) -c $< -o $@
+	$(CLANG) $(C_FLAGS) -c $< -o $@
 
 # Compile all .cpp to .elf files.
 build_sub/kirnelOS/sysmgr32/syslib/%_cpp.o: kirnelOS/sysmgr32/syslib/%.cpp
 	$(MAKE_DIR)
-	$(ELF_GPP) $(CPP_FLAGS) -c $< -o $@
+	$(CLANGPP) $(CPP_FLAGS) -c $< -o $@
 
 
 clean:

@@ -1,25 +1,35 @@
-export PATH := /usr/local/i386-elf/bin:$(PATH)
-
 # COMMANDS
-ELF_GCC := i386-elf-gcc
-ELF_LD := i386-elf-ld
-ELF_OBJCPY := i386-elf-objcopy
-
+CLANG := clang
+OBJ_COPY := llvm-objcopy
 NASM := nasm
 MAKE_DIR = @mkdir -p $(dir $@)
+FIND = /usr/bin/find.exe
 
-C_FLAGS := -ffreestanding -nostdlib -m32 -Iboot_record -IkirnelOS/sysmgr32/krnllib -IkirnelOS/sysmgr32/syslib/declaration -std=c23 -fdata-sections -ffunction-sections
+C_FLAGS := -target i386-unknown-none-elf \
+			-std=c23 \
+			-ffreestanding \
+			-Wall -Wextra \
+			-O2 \
+			-fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \
+			-MMD -MP \
+			-IkirnelOS/sysmgr32/krnllib -IkirnelOS/sysmgr32/syslib/declaration
+
+C_LINK_FLAGS := -target i386-unknown-none-elf \
+				-fuse-ld=lld \
+				-nostdlib \
+				-Wl,-m,elf_i386 \
+				-Wl,--gc-sections
 
 # OBJECTS
-C_SOURCES := $(shell find boot_record -name '*.c')
+C_SOURCES := $(shell $(FIND) boot_record -name '*.c')
 C_OBJECTS := $(C_SOURCES:.c=.o)
 C_OBJECTS := $(C_OBJECTS:boot_record/%=build_sub/boot_record/%)
 
-ASM_SOURCES := $(shell find boot_record -name '*.asm')
+ASM_SOURCES := $(shell $(FIND) boot_record -name '*.asm')
 ASM_OBJECTS := $(ASM_SOURCES:.asm=.o)
 ASM_OBJECTS := $(ASM_OBJECTS:boot_record/%=build_sub/boot_record/%)
 
-EXT_OBJECTS := $(shell find build_sub/kirnelOS/sysmgr32/krnllib -name '*.o') $(shell find build_sub/kirnelOS/sysmgr32/syslib -name '*.o')
+EXT_OBJECTS := $(shell $(FIND) build_sub/kirnelOS/sysmgr32/krnllib -name '*.o') $(shell $(FIND) build_sub/kirnelOS/sysmgr32/syslib -name '*.o')
 
 # DEPENDENCIES
 first: $(ASM_OBJECTS) $(C_OBJECTS)
@@ -33,17 +43,17 @@ build_sub/boot_record/%.o: boot_record/%.asm
 # Compile all .c to .elf files.
 build_sub/boot_record/%.o: boot_record/%.c
 	$(MAKE_DIR)
-	$(ELF_GCC) $(C_FLAGS) -c $< -o $@
+	$(CLANG) $(C_FLAGS) -c $< -o $@
 
 # Link all to the bootrec.elf file.
 build_sub/bootrec.elf: boot_record/linker.ld $(ASM_OBJECTS) $(C_OBJECTS) $(EXT_OBJECTS)
 	$(MAKE_DIR)
-	$(ELF_LD) --gc-sections -T boot_record/linker.ld build_sub/boot_record/kernel_boot.o $(filter-out build_sub/boot_record/kernel_boot.o,$(C_OBJECTS)) $(ASM_OBJECTS) $(EXT_OBJECTS) -o $@
+	$(CLANG) $(C_LINK_FLAGS) -Wl,-T,boot_record/linker.ld build_sub/boot_record/kernel_boot.o $(filter-out build_sub/boot_record/kernel_boot.o,$(C_OBJECTS)) $(ASM_OBJECTS) $(EXT_OBJECTS) -o $@
 
 # Convert to binary object.
 build/bootrec.bin: build_sub/bootrec.elf
 	$(MAKE_DIR)
-	$(ELF_OBJCPY) -O binary $< $@
+	$(OBJ_COPY) -O binary $< $@
 
 
 clean:

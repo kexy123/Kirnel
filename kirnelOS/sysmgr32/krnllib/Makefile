@@ -1,19 +1,24 @@
-export PATH := /usr/local/i386-elf/bin:$(PATH)
-
 # COMMANDS
-ELF_GCC := i386-elf-gcc
-
+CLANG := clang
 NASM := nasm
 MAKE_DIR = @mkdir -p $(dir $@)
+FIND = /usr/bin/find.exe
 
-C_FLAGS := -Wall -ffreestanding -nostdlib -m32 -IkirnelOS/sysmgr32/krnllib -IkirnelOS/sysmgr32/syslib/declaration -std=c23 -fdata-sections -ffunction-sections
+C_FLAGS := -target i386-unknown-none-elf \
+			-std=c23 \
+			-ffreestanding \
+			-Wall -Wextra \
+			-O2 \
+			-fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \
+			-MMD -MP \
+			-IkirnelOS/sysmgr32/krnllib -IkirnelOS/sysmgr32/syslib/declaration
 
 # OBJECTS
-C_SOURCES := $(shell find kirnelOS/sysmgr32/krnllib -name '*.c')
+C_SOURCES := $(shell $(FIND) kirnelOS/sysmgr32/krnllib -name '*.c')
 C_OBJECTS := $(C_SOURCES:.c=.o)
 C_OBJECTS := $(C_OBJECTS:kirnelOS/sysmgr32/krnllib/%=build_sub/kirnelOS/sysmgr32/krnllib/%)
 
-ASM_SOURCES := $(shell find kirnelOS/sysmgr32/krnllib -name '*.asm')
+ASM_SOURCES := $(shell $(FIND) kirnelOS/sysmgr32/krnllib -name '*.asm')
 ASM_OBJECTS := $(ASM_SOURCES:.asm=.o)
 ASM_OBJECTS := $(ASM_OBJECTS:kirnelOS/sysmgr32/krnllib/%=build_sub/kirnelOS/sysmgr32/krnllib/%)
 
@@ -29,7 +34,7 @@ build_sub/kirnelOS/sysmgr32/krnllib/%.o: kirnelOS/sysmgr32/krnllib/%.asm
 # Compile all .c to .elf files.
 build_sub/kirnelOS/sysmgr32/krnllib/%.o: kirnelOS/sysmgr32/krnllib/%.c
 	$(MAKE_DIR)
-	$(ELF_GCC) $(C_FLAGS) -c $< -o $@
+	$(CLANG) $(C_FLAGS) -c $< -o $@
 
 
 clean:

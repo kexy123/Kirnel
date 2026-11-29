@@ -5,7 +5,7 @@ if "%1" == "-no" (
     exit /b
 )
 
-wsl make
+make
 
 if "%1" == "-d" (
     @REM Debugger; run gdb; target remote :1234
