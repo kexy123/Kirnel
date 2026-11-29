@@ -2,11 +2,13 @@
 
 section .text
 
-global __syscall_iostream_out
+global __SyscallIOStreamOut
 
-__syscall_iostream_out:
-    mov ebx, [esp + 4] ; The address of the string to output.
-    mov ecx, [esp + 8] ; The length to output.
+__SyscallIOStreamOut:
+    mov edx, [esp + 4] ; The reference to KirnelOS::String.
+
+    mov ebx, [edx] ; The address of the string to output.
+    mov ecx, [edx + 4] ; The length to output.
 
     mov eax, 0x0001 ; System call: output to stream.
     int 0x80

@@ -4,7 +4,7 @@
 
 void KirnelOS::IOStream::PutStream(String str) const
 {
-    __syscall_iostream_out(str);
+    KirnelOS::__SyscallIOStreamOut(str);
 }
 
 // OutputStream class.

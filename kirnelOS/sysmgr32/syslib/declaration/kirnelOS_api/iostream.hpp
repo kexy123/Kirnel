@@ -1,11 +1,11 @@
 #include "string.hpp"
 
-/// @brief Performs a system call to output characters to the stream.
-/// @param str The string to output.
-extern "C" __attribute__((__cdecl__)) void __syscall_iostream_out(KirnelOS::String str);
-
 namespace KirnelOS
 {
+    /// @brief Performs a system call to output characters to the stream.
+    /// @param str The string to output.
+    extern "C" __attribute__((__cdecl__)) void __SyscallIOStreamOut(KirnelOS::String &str);
+    
     /// @brief A class regarding the input-output stream of this program.
     class IOStream
     {
