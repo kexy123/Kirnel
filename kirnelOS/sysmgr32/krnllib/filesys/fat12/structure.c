@@ -2,7 +2,7 @@
 
 /// @brief The parameter block object. Note that this must be consistent with the boot file as well.
 static BIOSParameterBlock object = {
-    .OEM = "KIRNELOS",
+    .OEM = {'K', 'I', 'R', 'N', 'E', 'L', 'O', 'S'},
     .BytesPerSector = 512,
     .SectorsPerCluster = 1,
     .ReservedSectors = 32,
