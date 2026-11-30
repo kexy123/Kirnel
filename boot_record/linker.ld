@@ -8,21 +8,24 @@ SECTIONS
     .text :
     {
         KEEP(*(.text.krnl_boot))
-        *(.text*)
+        *(.text.*)
     }
 
     .rodata :
     {
         *(.rodata)
+        *(.rodata.*)
     }
 
     .data :
     {
         *(.data)
+        *(.data.*)
     }
 
     .bss :
     {
         *(.bss)
+        *(.bss.*)
     }
 }

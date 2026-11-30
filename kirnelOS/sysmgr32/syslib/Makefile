@@ -10,6 +10,8 @@ MAKE_DIR = @mkdir -p $(dir $@)
 C_FLAGS := -target i386-unknown-none-elf \
 			-std=c23 \
 			-ffreestanding \
+			-falign-functions=1 -falign-loops=1 \
+			-m32 -mno-sse -mno-sse2 -mno-mmx \
 			-Wall -Wextra \
 			-O2 \
 			-fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \
@@ -19,6 +21,8 @@ C_FLAGS := -target i386-unknown-none-elf \
 CPP_FLAGS := -target i386-unknown-none-elf \
 			-std=c++23 \
 			-ffreestanding \
+			-falign-functions=1 -falign-loops=1 \
+			-m32 -mno-sse -mno-sse2 -mno-mmx \
 			-Wall -Wextra \
 			-O2 \
 			-fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \

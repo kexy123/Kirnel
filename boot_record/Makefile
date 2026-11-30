@@ -8,6 +8,8 @@ FIND = /usr/bin/find.exe
 C_FLAGS := -target i386-unknown-none-elf \
 			-std=c23 \
 			-ffreestanding \
+			-falign-functions=1 -falign-loops=1 \
+			-m32 -mno-sse -mno-sse2 -mno-mmx \
 			-Wall -Wextra \
 			-O2 \
 			-fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \

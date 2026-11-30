@@ -35,7 +35,7 @@ void load_kernel()
 }
 
 /// @brief Loads the kernel into memory at 0xD000 to jump to later.
-__attribute__((section(".text.krnl_boot")))
+__attribute__((used, noreturn))
 void krnl_boot(void)
 {
     clear_screen();

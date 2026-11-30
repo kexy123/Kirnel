@@ -7,7 +7,8 @@
 #include "system_calls/master.h"
 
 /// @brief The entry point for the system kernel.
-__attribute__((section(".text.krnl_start"))) void krnl_start()
+__attribute__((used, noreturn))
+void krnl_start()
 {
     finalize_mem();
     print_ln("Memory finalized.");
