@@ -40,3 +40,17 @@ void byte_fill(void *source, unsigned long bytes, char character)
         sourcePtr[i] = character;
     }
 }
+
+// Implementation of byte_fill(); use that function instead.
+void *memset(void *dest, char ch, unsigned long count)
+{
+    byte_fill(dest, count, ch);
+    return dest;
+}
+
+// Implementation of copy_to(); use that function instead.
+void *memcpy(void *dest, void *src, unsigned long count)
+{
+    copy_to(src, dest, count);
+    return dest;
+}
