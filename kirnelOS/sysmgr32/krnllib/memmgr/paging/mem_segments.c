@@ -35,7 +35,7 @@ void get_memory_range()
     unsigned long low = KERNEL_NULL_PTR;
     unsigned long high = 0x00000000;
 
-    for (int i = 0; i < numSegments; i++)
+    for (unsigned long i = 0; i < numSegments; i++)
     {
         // Update low if surpassed.
         if ((unsigned long)memorySegments[i].BaseAddress < low)

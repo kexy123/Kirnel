@@ -84,7 +84,7 @@ AllocationNode *append(int order, unsigned long index)
 /// @brief Appends an AllocationNode and performs a cascading merge with its buddies if possible.
 /// @param order The order to insert the AllocationNode in.
 /// @param index The 0-indexed page that the AllocationNode points to.
-void cascade_add(int order, unsigned long index)
+void cascade_add(unsigned long order, unsigned long index)
 {
     while (order < highestOrder)
     {
@@ -123,10 +123,10 @@ AllocationNode *split(int order, AllocationNode *node)
 /// @brief Finds and splits a higher-order block down to the block of the desired target.
 /// @param orderTarget The order to split down to.
 /// @return The AllocationNode that has been created from the split.
-AllocationNode *cascade_split(int orderTarget)
+AllocationNode *cascade_split(unsigned long orderTarget)
 {
     AllocationNode *start, *candidate;
-    int order = orderTarget;
+    unsigned long order = orderTarget;
     while (1)
     {
         // Find a higher AllocationNode.
@@ -203,7 +203,7 @@ void add_range(unsigned long baseAddress, unsigned long endAddress)
 void compute_allocation_tree_length()
 {
     allocationTreeLength = 0;
-    for (int i = 0; i <= highestOrder; i++)
+    for (unsigned long i = 0; i <= highestOrder; i++)
     {
         // Each order has one extra element on a power of two. Note that order 0 is the deepest in the tree.
         allocationTree[highestOrder - i] = (AllocationNode *)allocationTreeLength;
@@ -215,7 +215,7 @@ void compute_allocation_tree_length()
 /// @return The starting pointer of the memory segment that can be used.
 const MemorySegmentEntry *find_sufficient_tree()
 {
-    for (int i = 0; i < numSegments; i++)
+    for (unsigned long i = 0; i < numSegments; i++)
     {
         if (memorySegments[i].RegionType != Usable)
         {
@@ -269,7 +269,7 @@ void *try_allocate(unsigned long numPages, unsigned long *remainder)
     return location;
 }
 
-void deallocate(int order, void *address)
+void deallocate(unsigned long order, void *address)
 {
     if ((unsigned long)address & ((PAGE_SIZE << order) - 1))
     {
@@ -288,7 +288,7 @@ void init_allocator()
 
     const MemorySegmentEntry *segment = find_sufficient_tree();
     unsigned long start = (unsigned long)segment->BaseAddress;
-    for (int i = 0; i <= highestOrder; i++)
+    for (unsigned long i = 0; i <= highestOrder; i++)
     {
         // Add the offset to each order.
         AllocationNode *startingNode = (allocationTree[i] = (AllocationNode *)((unsigned long)allocationTree[i] + start));
@@ -310,7 +310,7 @@ void locate_allocator()
     highestOrder = lowest_exp2(memoryEnd) - PAGE_SIZE_EXP;
 
     compute_allocation_tree_length();
-    for (int i = 0; i <= highestOrder; i++)
+    for (unsigned long i = 0; i <= highestOrder; i++)
     {
         // Add the dedicated address of the allocation tree offset.
         allocationTree[i] = (AllocationNode *)((unsigned long)allocationTree[i] + kernelPageAllocTree.Address);

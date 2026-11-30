@@ -34,7 +34,7 @@ void *try_allocate(unsigned long numPages, unsigned long *remainder);
 /// @brief Frees the given physical address with the given order.
 /// @param order The order of the address.
 /// @param address The starting address. Must be physical.
-void deallocate(int order, void *address);
+void deallocate(unsigned long order, void *address);
 
 /// @brief Initialises the memory allocation table.
 void init_allocator();
