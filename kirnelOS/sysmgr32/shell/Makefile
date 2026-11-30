@@ -57,6 +57,7 @@ build/kirnelOS/sysmgr32/shell.bin: build_sub/kirnelOS/sysmgr32/shell.elf
 	$(MAKE_DIR)
 	$(OBJ_COPY) -O binary $< $@
 
+
 clean:
 	rm -rf build_sub/kirnelOS/sysmgr32/shell/
 	rm -f build/kirnelOS/sysmgr32/shell.bin

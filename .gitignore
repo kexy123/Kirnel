@@ -4,8 +4,11 @@
 *.img
 *.o
 
+# Build
 build/
 build_sub/
+.cache/
+*compile_commands.json
 
 # Visual Studio Code
 .vscode/

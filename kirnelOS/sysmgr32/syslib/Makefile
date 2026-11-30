@@ -21,7 +21,7 @@ CPP_FLAGS := -target i386-unknown-none-elf \
 			-ffreestanding \
 			-Wall -Wextra \
 			-O2 \
-			-fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections -fmodules-driver \
+			-fno-exceptions -fno-rtti -fno-stack-protector -fno-pic -fno-pie -ffunction-sections -fdata-sections \
 			-MMD -MP \
 			-IkirnelOS/sysmgr32/syslib/declaration
 

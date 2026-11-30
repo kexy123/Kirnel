@@ -2,6 +2,7 @@
 NASM := nasm
 MAKE_DIR = @mkdir -p $(dir $@)
 FIND = /usr/bin/find.exe
+BEAR = /ucrt64/bin/bear
 
 # OBJECTS
 SUBBUILD_LOCATIONS := $(shell $(FIND) . -mindepth 2 -name Makefile -printf '%h\n')
@@ -43,6 +44,11 @@ floppy.img: build_all build/os.img
 	mmd -i floppy.img ::/kirnelOS
 	mcopy -i floppy.img -s build/kirnelOS/* ::/kirnelOS
 
+
+bear:
+	@for dir in $(SUBBUILD_LOCATIONS); do \
+		$(BEAR) --append -o "$$dir/compile_commands.json" -- $(MAKE) first -f "$$dir/Makefile"; \
+	done
 
 clean:
 	rm -rf build/ build_sub/
