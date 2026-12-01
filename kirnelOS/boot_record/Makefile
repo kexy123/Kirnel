@@ -7,7 +7,7 @@ FIND = /usr/bin/find.exe
 
 C_FLAGS := -target i386-unknown-none-elf \
 			-std=c23 \
-			-ffreestanding \
+			-ffreestanding -nostdlib -nostdinc \
 			-falign-functions=1 -falign-loops=1 \
 			-m32 -mno-sse -mno-sse2 -mno-mmx \
 			-Wall -Wextra \

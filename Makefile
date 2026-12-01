@@ -50,5 +50,8 @@ bear:
 		$(BEAR) --append -o "$$dir/compile_commands.json" -- $(MAKE) first -f "$$dir/Makefile"; \
 	done
 
+bear-clean:
+	$(FIND) . -type f -name "compile_commands.json" -delete
+
 clean:
 	rm -rf build/ build_sub/
