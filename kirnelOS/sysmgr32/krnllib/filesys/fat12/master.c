@@ -6,12 +6,12 @@
 
 FileInfo fat12_open_file(FilePath path, FileUsagePermissions permissions)
 {
-    Entry *entry = (Entry *)malloc(sizeof(Entry));
+    Entry *entry = (Entry *)allocate_bytes(sizeof(Entry));
     FindEntryStatus status = find_entry_by_path(path, entry);
 
     if (status != FINDENTRY_FOUND)
     {
-        free(entry);
+        free_mem(entry);
         return (FileInfo){
             .Success = 0,
         };
@@ -42,7 +42,7 @@ void fat12_close_file(FileInfo file)
     destroy_string(file.Name);
     destroy_string(file.Extension);
 
-    free((void *)file.Internal);
+    free_mem((void *)file.Internal);
 }
 
 _Bool fat12_load_all(FileInfo file, char *buffer)

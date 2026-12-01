@@ -10,13 +10,13 @@ Process *create_process(FilePath executable)
 {
     static unsigned long currentProcID = 0; // Note that currentProcID will start at 1.
 
-    Process *newProcess = calloc(sizeof(Process));
+    Process *newProcess = allocate_empty(sizeof(Process));
 
     // Open file.
     FileInfo program = fileSystem->open_file(executable, Read);
     if (!program.Success)
     {
-        free((void *)newProcess);
+        free_mem((void *)newProcess);
         return (Process *)KERNEL_NULL_PTR;
     }
 
@@ -28,7 +28,7 @@ Process *create_process(FilePath executable)
     fileSystem->close_file(program);
     if (!success)
     {
-        free((void *)newProcess);
+        free_mem((void *)newProcess);
         deallocate(lowest_exp2(numPages), location);
         return (Process *)KERNEL_NULL_PTR;
     }

@@ -21,16 +21,16 @@
 /// @brief Allocates memory from the heap.
 /// @param size The number of bytes to allocate. Note that you may not get the exact number of bytes.
 /// @return The starting pointer of the free memory.
-void *malloc(unsigned long size);
+void *allocate_bytes(unsigned long size);
 
 /// @brief Allocates memory from the heap and clears out the garbage beforehand.
 /// @param size The number of bytes to allocate. Note that you may not get the exact number of bytes.
 /// @return The starting pointer of the free cleared memory.
-void *calloc(unsigned long size);
+void *allocate_empty(unsigned long size);
 
 /// @brief Frees memory from the heap.
 /// @param object The object to free.
-void free(void *object);
+void free_mem(void *object);
 
 /// @brief Moves the heap.
 /// @param heapMinimum The heap's lower boundary.

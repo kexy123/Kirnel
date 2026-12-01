@@ -10,7 +10,7 @@ __attribute__((__cdecl__)) extern void context_switch(PageDirectory *directory, 
 
 Thread *create_thread(Process *parentProcess, void *atInstruction, void *stack)
 {
-    Thread *thread = (Thread *)calloc(sizeof(Thread));
+    Thread *thread = (Thread *)allocate_empty(sizeof(Thread));
 
     thread->Master = parentProcess;
     thread->State = THREAD_STATE_READY;

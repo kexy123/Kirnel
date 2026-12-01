@@ -4,20 +4,20 @@
 
 void *operator new(KirnelOS::SizeType size)
 {
-    return malloc(size);
+    return allocate_bytes(size);
 }
 
 void *operator new[](KirnelOS::SizeType size)
 {
-    return malloc(size);
+    return allocate_bytes(size);
 }
 
 void operator delete(void *object) noexcept
 {
-    free(object);
+    free_mem(object);
 }
 
 void operator delete[](void *object) noexcept
 {
-    free(object);
+    free_mem(object);
 }

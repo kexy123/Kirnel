@@ -4,7 +4,7 @@
 
 StringView dupe_string(const char *string, unsigned long length)
 {
-    char *newString = (char *)malloc(length);
+    char *newString = (char *)allocate_bytes(length);
 
     copy_to((void *)string, (void *)newString, length);
 
@@ -16,5 +16,5 @@ StringView dupe_string(const char *string, unsigned long length)
 
 void destroy_string(StringView string)
 {
-    free((void *)string.String);
+    free_mem((void *)string.String);
 }

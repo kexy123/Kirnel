@@ -166,7 +166,7 @@ void *expand(unsigned long size)
     return init_block(freeBlock, blockSize, 0);
 }
 
-void *malloc(unsigned long size)
+void *allocate_bytes(unsigned long size)
 {
     unsigned long exponent = lowest_exp2(size);
     if (exponent < __HEAP_ATOMIC)
@@ -190,14 +190,14 @@ void *malloc(unsigned long size)
     return expand(1UL << exponent);
 }
 
-void *calloc(unsigned long size)
+void *allocate_empty(unsigned long size)
 {
-    void *heapMemory = malloc(size);
+    void *heapMemory = allocate_bytes(size);
     zero_fill(heapMemory, size);
     return heapMemory;
 }
 
-void free(void *object)
+void free_mem(void *object)
 {
     // Pointer arithmetic :')
 

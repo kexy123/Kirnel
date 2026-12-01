@@ -6,7 +6,7 @@
 
 TSSObject create_tss()
 {
-    TaskStateSegment *location = calloc(sizeof(TaskStateSegment));
+    TaskStateSegment *location = allocate_empty(sizeof(TaskStateSegment));
     *location = (TaskStateSegment){
         .ESP0 = kernelStack1End.Address,
         .SS0 = kernelDataSegment,
