@@ -1,6 +1,11 @@
 BasedOnStyle: LLVM
 
+ColumnLimit: 1000
+
 BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
 
 IndentWidth: 4
 TabWidth: 4
@@ -9,5 +14,22 @@ UseTab: Never
 CommentPragmas: '^/\*\*'
 
 PointerAlignment: Right
+DerivePointerAlignment: false
 
-SpaceBeforeParens: Always
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: false
+
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+AlignTrailingComments: true
+
+BinPackArguments: false
+BinPackParameters: false
+
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+
+SortIncludes: true
+IncludeBlocks: Preserve
+
+InsertNewlineAtEOF: true
