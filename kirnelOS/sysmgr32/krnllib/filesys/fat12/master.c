@@ -17,12 +17,16 @@ FileInfo fat12_open_file(FilePath path, FileUsagePermissions permissions)
         };
     }
 
+    StringView fullName = dupe_string(entry->Name.FullName, 11);
+    StringView fileName = split_string(fullName, 8, 0);
+    StringView fileExtension = split_string(fullName, 8, 1);
+
     return (FileInfo){
         .Success = 1,
 
-        .Path = path,
-        .Name = dupe_string(entry->Name.Name, 8),
-        .Extension = dupe_string(entry->Name.FileExtension, 3),
+        .Path = dupe_string_terminating(path),
+        .Name = fileName,
+        .Extension = fileExtension,
 
         .Permissions = permissions,
 
@@ -39,8 +43,8 @@ void fat12_close_file(FileInfo file)
         return;
     }
 
+    destroy_string(file.Path);
     destroy_string(file.Name);
-    destroy_string(file.Extension);
 
     free_mem((void *)file.Internal);
 }

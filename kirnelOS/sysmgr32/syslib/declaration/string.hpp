@@ -49,6 +49,18 @@ typedef struct
 /// @return A string view pointing to the new string.
 StringView dupe_string(const char *string, unsigned long length);
 
+/// @brief Duplicates a null-terminating string to a free location in the heap.
+/// @param string The null-terminating string to duplicate.
+/// @return A string view pointing to the string.
+StringView dupe_string_terminating(const char *string);
+
+/// @brief Creates a view of a string by its index. Note that it does not duplicate the string contents.
+/// @param string The string to split.
+/// @param index The index of where to split the string.
+/// @param getRight Get the right hand side of the string; otherwise get the left hand side.
+/// @return The left string (default) gets the characters [0..index), while the right string (when getRight is set) gets the characters [index, length - 1].
+StringView split_string(StringView string, unsigned long index, _Bool getRight);
+
 /// @brief Destroys a given string.
 /// @param string The string to destroy.
 void destroy_string(StringView string);

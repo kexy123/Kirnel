@@ -14,6 +14,35 @@ StringView dupe_string(const char *string, unsigned long length)
     };
 }
 
+StringView dupe_string_terminating(const char *string)
+{
+    const char *old = string;
+    while (*string != '\0')
+    {
+        string++;
+    }
+
+    return dupe_string(old, string - old);
+}
+
+StringView split_string(StringView string, unsigned long index, _Bool getRight)
+{
+    if (getRight)
+    {
+        // Right part of the string.
+        return (StringView){
+            .String = string.String + index,
+            .Length = string.Length - index,
+        };
+    }
+
+    // Left part of the string.
+    return (StringView){
+        .String = string.String,
+        .Length = index,
+    };
+}
+
 void destroy_string(StringView string)
 {
     free_mem((void *)string.String);

@@ -6,13 +6,19 @@
 #define ENTRY_FILE_EXT_BYTES (3) // The maximum length that a file extension can be.
 
 /// @brief The naming format for an entry.
-typedef struct __attribute__((packed))
+typedef union
 {
-    /// @brief The name of the file/folder, padded with trailing spaces.
-    char Name[ENTRY_NAME_BYTES];
+    struct __attribute__((packed))
+    {
+        /// @brief The name of the file/folder, padded with trailing spaces.
+        char Name[ENTRY_NAME_BYTES];
 
-    /// @brief The extension type of the file, padded with trailing spaces.
-    char FileExtension[ENTRY_FILE_EXT_BYTES];
+        /// @brief The extension type of the file, padded with trailing spaces.
+        char FileExtension[ENTRY_FILE_EXT_BYTES];
+    };
+
+    /// @brief The full name of the file/folder.
+    char FullName[ENTRY_NAME_BYTES + ENTRY_FILE_EXT_BYTES];
 } EntryName;
 
 /// @brief The attributes for an entry.
