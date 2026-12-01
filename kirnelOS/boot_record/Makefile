@@ -23,13 +23,13 @@ C_LINK_FLAGS := -target i386-unknown-none-elf \
 				-Wl,--gc-sections
 
 # OBJECTS
-C_SOURCES := $(shell $(FIND) boot_record -name '*.c')
+C_SOURCES := $(shell $(FIND) kirnelOS/boot_record -name '*.c')
 C_OBJECTS := $(C_SOURCES:.c=.o)
-C_OBJECTS := $(C_OBJECTS:boot_record/%=build_sub/boot_record/%)
+C_OBJECTS := $(C_OBJECTS:kirnelOS/boot_record/%=build_sub/kirnelOS/boot_record/%)
 
-ASM_SOURCES := $(shell $(FIND) boot_record -name '*.asm')
+ASM_SOURCES := $(shell $(FIND) kirnelOS/boot_record -name '*.asm')
 ASM_OBJECTS := $(ASM_SOURCES:.asm=.o)
-ASM_OBJECTS := $(ASM_OBJECTS:boot_record/%=build_sub/boot_record/%)
+ASM_OBJECTS := $(ASM_OBJECTS:kirnelOS/boot_record/%=build_sub/kirnelOS/boot_record/%)
 
 EXT_OBJECTS := $(shell $(FIND) build_sub/kirnelOS/sysmgr32/krnllib -name '*.o') $(shell $(FIND) build_sub/kirnelOS/sysmgr32/syslib -name '*.o')
 
@@ -38,19 +38,19 @@ first: $(ASM_OBJECTS) $(C_OBJECTS)
 final: build/bootrec.bin
 
 # Compile all .asm to .elf files.
-build_sub/boot_record/%.o: boot_record/%.asm
+build_sub/kirnelOS/boot_record/%.o: kirnelOS/boot_record/%.asm
 	$(MAKE_DIR)
 	$(NASM) -f elf32 $< -o $@
 
 # Compile all .c to .elf files.
-build_sub/boot_record/%.o: boot_record/%.c
+build_sub/kirnelOS/boot_record/%.o: kirnelOS/boot_record/%.c
 	$(MAKE_DIR)
 	$(CLANG) $(C_FLAGS) -c $< -o $@
 
 # Link all to the bootrec.elf file.
-build_sub/bootrec.elf: boot_record/linker.ld $(ASM_OBJECTS) $(C_OBJECTS) $(EXT_OBJECTS)
+build_sub/bootrec.elf: kirnelOS/boot_record/linker.ld $(ASM_OBJECTS) $(C_OBJECTS) $(EXT_OBJECTS)
 	$(MAKE_DIR)
-	$(CLANG) $(C_LINK_FLAGS) -Wl,-T,boot_record/linker.ld build_sub/boot_record/kernel_boot.o $(filter-out build_sub/boot_record/kernel_boot.o,$(C_OBJECTS)) $(ASM_OBJECTS) $(EXT_OBJECTS) -o $@
+	$(CLANG) $(C_LINK_FLAGS) -Wl,-T,kirnelOS/boot_record/linker.ld build_sub/kirnelOS/boot_record/kernel_boot.o $(filter-out build_sub/kirnelOS/boot_record/kernel_boot.o,$(C_OBJECTS)) $(ASM_OBJECTS) $(EXT_OBJECTS) -o $@
 
 # Convert to binary object.
 build/bootrec.bin: build_sub/bootrec.elf
@@ -59,5 +59,5 @@ build/bootrec.bin: build_sub/bootrec.elf
 
 
 clean:
-	rm -rf build_sub/boot_record/
+	rm -rf build_sub/kirnelOS/boot_record/
 	rm -f build/bootrec.bin
