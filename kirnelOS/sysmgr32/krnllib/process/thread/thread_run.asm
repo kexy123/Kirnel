@@ -4,8 +4,6 @@ section .text
 
 global context_switch
 
-extern print_uintx
-
 context_switch:
     add esp, 4
 
