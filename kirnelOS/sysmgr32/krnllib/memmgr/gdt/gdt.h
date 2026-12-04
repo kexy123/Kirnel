@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief The segment size type.
@@ -114,4 +115,4 @@ void check_descriptor();
 /// @param granular The segment's address is in pages instead of bytes.
 /// @param size The segment size type.
 /// @return The segment selector for the given segment.
-uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, _Bool granular, SegmentSize size);
+uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, bool granular, SegmentSize size);

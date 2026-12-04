@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief A feature to check from the CPUID.
@@ -14,9 +15,9 @@ typedef enum : uint32_t
 } CPUIDFeature;
 
 /// @brief Checks if the CPU contains a CPUID and sets hasCPUID.
-extern _Bool check_cpuid();
+extern bool check_cpuid();
 
 /// @brief Checks if the CPU has a specified feature enabled.
 /// @param feature The CPUID feature to check.
 /// @return True if the feature exists and is enabled; otherwise false.
-_Bool has_feature(CPUIDFeature feature);
+bool has_feature(CPUIDFeature feature);

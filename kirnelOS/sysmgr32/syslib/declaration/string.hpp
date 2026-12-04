@@ -35,6 +35,8 @@ namespace KirnelOS
 
 #else
 
+#include <stdbool.h>
+
 /// @brief The string.
 typedef struct
 {
@@ -61,7 +63,7 @@ StringView dupe_string_terminating(const char *string);
 /// @param index The index of where to split the string.
 /// @param getRight Get the right hand side of the string; otherwise get the left hand side.
 /// @return The left string (default) gets the characters [0..index), while the right string (when getRight is set) gets the characters [index, length - 1].
-StringView split_string(StringView string, uint32_t index, _Bool getRight);
+StringView split_string(StringView string, uint32_t index, bool getRight);
 
 /// @brief Destroys a given string.
 /// @param string The string to destroy.

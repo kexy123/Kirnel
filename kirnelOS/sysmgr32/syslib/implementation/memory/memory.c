@@ -1,6 +1,7 @@
 #include "memory/memory.h"
 #include "bit.h"
 #include "memory/memcopy.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief The length of a block in the heap in bytes.
@@ -106,7 +107,7 @@ void dissolve(void *location)
 /// @param size The size of the entire block, including the metadata.
 /// @param free The block should be in a free state and should be part of a free list; otherwise it is used. Note that if free, it will not merge with other free blocks.
 /// @return The starting location of the usable data.
-void *init_block(void *location, uint32_t size, _Bool free)
+void *init_block(void *location, uint32_t size, bool free)
 {
     // Add the length of the heap block at both ends.
     HeapLength *length = (HeapLength *)location;

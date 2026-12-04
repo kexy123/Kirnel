@@ -1,6 +1,7 @@
 #pragma once
 
 #include "string.hpp"
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief A character in the [VGA (video graphics array)](https://en.wikipedia.org/wiki/Video_Graphics_Array).
@@ -22,7 +23,7 @@ typedef struct __attribute__((packed))
         uint32_t: print_uint, \
         uint16_t: print_uint, \
         uint8_t: print_uint, \
-        _Bool: print_bool \
+        bool: print_bool \
     )(message)
 
 #define print_ln(message) \
@@ -51,7 +52,7 @@ void print_uintx(uint32_t num);
 
 /// @brief Prints the truth value of a boolean as text. "True" if true; otherwise "False".
 /// @param boolean The boolean whose truth value to print.
-void print_bool(_Bool boolean);
+void print_bool(bool boolean);
 
 /// @brief Prints the bytes from a given source in big-endian hexadecimal and moves the cursor.
 /// @param source The source whose bytes to print.

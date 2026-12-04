@@ -1,6 +1,7 @@
 #pragma once
 
 #include "filesys/master.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #define ENTRY_NAME_BYTES (8)     // The maximum length that a file name can be.
@@ -116,4 +117,4 @@ FindEntryStatus find_entry_by_path(FilePath path, Entry *entryBuffer);
 /// @param entry The result to load onto.
 /// @param nextPath The pointer to the next path name to load onto.
 /// @return True if the entry is valid; otherwise false.
-_Bool next_entry(const char *path, EntryName *entry, const char **nextPath);
+bool next_entry(const char *path, EntryName *entry, const char **nextPath);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dir.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #define ROOT_CLUSTER (1)  // Although not a cluster, the value that is used to read the root directory as if it was a cluster.
@@ -27,7 +28,7 @@ typedef enum
 /// @brief Determines if the given disk cluster is an ending cluster.
 /// @param diskCluster The end cluster.
 /// @return 1 if it is an end cluster; otherwise 0.
-_Bool is_end_of_cluster(DiskCluster diskCluster);
+bool is_end_of_cluster(DiskCluster diskCluster);
 
 /// @brief Loads the contents from the given disk cluster position into memory.
 /// @param diskCluster The disk cluster position whose contents to load.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "string.hpp"
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief The permissions of using a file.
@@ -26,7 +27,7 @@ typedef const char *FilePath;
 typedef struct
 {
     /// @brief The file exists. If not, this FileInfo should not be used.
-    _Bool Success;
+    bool Success;
 
     /// @brief The full path to the file.
     StringView Path;
@@ -64,7 +65,7 @@ typedef struct
     /// @param file The file to open.
     /// @param buffer The physical address of buffer to load the entire file onto.
     /// @return True if the file can be read to; otherwise false.
-    _Bool (*load_all)(FileInfo file, char *buffer);
+    bool (*load_all)(FileInfo file, char *buffer);
 } FileSystem;
 
 /// @brief The file system interface object.

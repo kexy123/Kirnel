@@ -1,6 +1,7 @@
 #pragma once
 
 #include "page_alloc.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #define NUM_ENTRIES (1024) // The number of entries in both the PageTable and PageDirectory.
@@ -121,7 +122,7 @@ typedef PageDirectoryEntry PageDirectory[NUM_ENTRIES];
 typedef uint8_t Page[PAGE_SIZE];
 
 /// @brief Is set if paging is enabled.
-extern _Bool pagingEnabled;
+extern bool pagingEnabled;
 
 /// @brief The physical address of the page directory that the kernel is currently under.
 extern PageDirectory *selfMemorySpace;
@@ -144,7 +145,7 @@ void *virt_to_phys(PageDirectory *directory, Address virtualAddress);
 /// @param canWrite The pages can be written to; otherwise they are read-only.
 /// @param userAccessible The pages can be accessible by the user; otherwise they are only accessible by the supervisor.
 /// @param global The pages are global regardless of page directory changes.
-void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
+void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global);
 
 /// @brief Allocates pages and maps them at the given starting virtual address.
 /// @param directory The directory to map to.
@@ -153,7 +154,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
 /// @param canWrite The pages can be written to; otherwise they are read-only.
 /// @param userAccessible The pages can be accessible by the user; otherwise they are only accessible by the supervisor.
 /// @param global The pages are global regardless of page directory changes.
-void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
+void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global);
 
 /// @brief Unmaps starting from the given virtual page by the numPages.
 /// @param directory The directory to unmap.

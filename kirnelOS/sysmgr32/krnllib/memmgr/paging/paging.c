@@ -2,6 +2,7 @@
 #include "memmgr/kernel_virtual_layout.h"
 #include "memory/memcopy.h"
 #include "page_alloc.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief The structure of the virtual memory operations buffer page table.
@@ -29,7 +30,7 @@ typedef enum
     ForPage
 } TraversalType;
 
-_Bool pagingEnabled = 0;
+bool pagingEnabled = false;
 PageDirectory *selfMemorySpace = (PageDirectory *)KERNEL_NULL_PTR;
 
 // TODO: Change this if we are using more than one CPU processor.
@@ -140,7 +141,7 @@ void *get_page_table(uint32_t index)
 /// @param userAccessible The page can be accessible by the user; otherwise it is only accessible by the supervisor.
 /// @param global The page is global regardless of page directory changes.
 /// @return The physical page that was mapped to.
-Page *map_page(uint32_t index, void *physicalPage, _Bool canWrite, _Bool userAccessible, _Bool global)
+Page *map_page(uint32_t index, void *physicalPage, bool canWrite, bool userAccessible, bool global)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTable *table = (PageTable *)cpuBuffer;
@@ -162,7 +163,7 @@ Page *map_page(uint32_t index, void *physicalPage, _Bool canWrite, _Bool userAcc
 /// @param canWrite The page can be written to; otherwise it is read-only.
 /// @param userAccessible The page can be accessible by the user; otherwise it is only accessible by the supervisor.
 /// @return The physical page that was mapped to.
-PageTable *map_page_table(uint32_t index, void *physicalPage, _Bool canWrite, _Bool userAccessible)
+PageTable *map_page_table(uint32_t index, void *physicalPage, bool canWrite, bool userAccessible)
 {
     if (physicalPage == (void *)KERNEL_NULL_PTR)
     {
@@ -230,13 +231,13 @@ void *virt_to_phys(PageDirectory *directory, Address virtualAddress)
     return (void *)((char *)page + virtualAddress.Offset);
 }
 
-void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
+void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global)
 {
     Address physical = (Address){.Address = physicalPageStart};
     physical.Offset = 0;
     virtualPageStart.Offset = 0;
 
-    _Bool updatePageTable = 1;
+    bool updatePageTable = true;
     while (numPages > 0)
     {
         if (updatePageTable)
@@ -257,7 +258,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
                 load(pageTable);
             }
 
-            updatePageTable = 0;
+            updatePageTable = false;
         }
 
         // Map the page.
@@ -272,12 +273,12 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
         numPages--;
         if (virtualPageStart.Page == 0)
         {
-            updatePageTable = 1;
+            updatePageTable = true;
         }
     }
 }
 
-void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
+void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global)
 {
     virtualPageStart.Offset = 0;
 
@@ -297,7 +298,7 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
 {
     virtualPageStart.Offset = 0;
 
-    _Bool updatePageTable = 1, canUnmapPageTable = virtualPageStart.Page == 0;
+    bool updatePageTable = true, canUnmapPageTable = virtualPageStart.Page == 0;
     while (numPages > 0)
     {
         if (updatePageTable)
@@ -325,7 +326,7 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
             }
 
             load(pageTable);
-            updatePageTable = 0;
+            updatePageTable = false;
         }
 
         // Unmap page.
@@ -339,8 +340,8 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
         numPages--;
         if (virtualPageStart.Page == 0)
         {
-            updatePageTable = 1;
-            canUnmapPageTable = 1;
+            updatePageTable = true;
+            canUnmapPageTable = true;
         }
     }
 }

@@ -1,5 +1,6 @@
 #include "out.h"
 #include "convert/int.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 #define VGA_WIDTH (80)  // The VGA width.
@@ -81,9 +82,9 @@ void print_uintx(uint32_t num)
     print_s(result);
 }
 
-void print_bool(_Bool boolean)
+void print_bool(bool boolean)
 {
-    if (boolean == 0)
+    if (boolean == false)
     {
         print_s("False");
     }

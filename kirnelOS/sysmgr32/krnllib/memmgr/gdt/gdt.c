@@ -3,6 +3,7 @@
 #include "memmgr/paging/paging.h"
 #include "memory/memcopy.h"
 #include <stdint.h>
+#include <stdbool.h>
 
 /// @brief The location of the global descriptor table.
 DescriptorTable *table;
@@ -38,7 +39,7 @@ void check_descriptor()
     maxEntries = memDescriptor->Length / sizeof(SegmentEntry) + 1;
 }
 
-uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, _Bool granular, SegmentSize size)
+uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, bool granular, SegmentSize size)
 {
     (*table)[maxEntries] = (SegmentEntry){
         .LimitLow = (uint16_t)limit, // Extract low 16 bits of the limit.

@@ -5,6 +5,7 @@
 #include "memmgr/paging/page_alloc.h"
 #include "memmgr/paging/paging.h"
 #include "memory/memory.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 Process *create_process(FilePath executable)
@@ -24,7 +25,7 @@ Process *create_process(FilePath executable)
     // Load then close file.
     uint32_t numPages = (program.FileSize >> PAGE_SIZE_EXP) + 1, remainder;
     void *location = allocate_strict(numPages, &remainder);
-    _Bool success = fileSystem->load_all(program, (char *)location);
+    bool success = fileSystem->load_all(program, (char *)location);
 
     fileSystem->close_file(program);
     if (!success)

@@ -1,8 +1,9 @@
-#include "cluster.h"
 #include "filesys/master.h"
+#include "cluster.h"
 #include "master.h"
 #include "memory/memory.h"
 #include "string.hpp"
+#include <stdbool.h>
 
 FileInfo fat12_open_file(FilePath path, FileUsagePermissions permissions)
 {
@@ -49,9 +50,9 @@ void fat12_close_file(FileInfo file)
     free_mem((void *)file.Internal);
 }
 
-_Bool fat12_load_all(FileInfo file, char *buffer)
+bool fat12_load_all(FileInfo file, char *buffer)
 {
     load_entire_entry((Entry *)file.Internal, buffer);
 
-    return 1;
+    return true;
 }

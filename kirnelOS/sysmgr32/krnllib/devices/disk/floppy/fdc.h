@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief The [ports](https://wiki.osdev.org/Floppy_Disk_Controller#Registers) of the floppy disk controller.
@@ -46,7 +47,7 @@ __attribute__((__cdecl__)) extern uint8_t read_fdc_command(uint16_t port);
 
 /// @brief Waits until the floppy disk controller has completed its operation and raised an IRQ6.
 /// @param senseInterrupt Once IRQ6 is raised, should a sense interrupt command (0x08) be sent to the FDR_DATA_FIFO.
-void yield_fdc_finish(_Bool senseInterrupt);
+void yield_fdc_finish(bool senseInterrupt);
 
 /// @brief Initiates the floppy disk controller.
 void init_fdc();

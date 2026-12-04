@@ -2,9 +2,10 @@
 #include "interrupts/handle/fdc_interrupts.h"
 #include "utils/flow.h"
 #include "utils/portcall.h"
+#include <stdbool.h>
 #include <stdint.h>
 
-void yield_fdc_finish(_Bool senseInterrupt)
+void yield_fdc_finish(bool senseInterrupt)
 {
     while (!fdc_op_complete)
     {

@@ -1,10 +1,11 @@
 #include "cluster.h"
+#include "devices/disk/floppy/fdc_read.h"
 #include "dir.h"
 #include "fat.h"
-#include "devices/disk/floppy/fdc_read.h"
 #include "structure.h"
+#include <stdbool.h>
 
-_Bool is_end_of_cluster(DiskCluster diskCluster)
+bool is_end_of_cluster(DiskCluster diskCluster)
 {
     // In FAT12, a cluster is considered an end cluster when it is greater than or equal to this binary value:
     // 0x F    F    8

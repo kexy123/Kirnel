@@ -5,20 +5,21 @@
 #include "memmgr/paging/paging.h"
 #include "memory/memcopy.h"
 #include "structure.h"
+#include <stdbool.h>
 #include <stdint.h>
 
 /// @brief Compares if two entry names are equal in value.
 /// @param a The first EntryName.
 /// @param b The second EntryName.
 /// @return 1 if they are equal; otherwise 0.
-_Bool entries_are_equal(EntryName *a, EntryName *b)
+bool entries_are_equal(EntryName *a, EntryName *b)
 {
     // Compare file extensions.
     for (int i = 0; i < ENTRY_FILE_EXT_BYTES; i++)
     {
         if (a->FileExtension[i] != b->FileExtension[i])
         {
-            return 0;
+            return false;
         }
     }
 
@@ -27,11 +28,11 @@ _Bool entries_are_equal(EntryName *a, EntryName *b)
     {
         if (a->Name[i] != b->Name[i])
         {
-            return 0;
+            return false;
         }
     }
 
-    return 1;
+    return true;
 }
 
 /// @brief Tries to find an entry in the memory cluster by EntryName.
@@ -120,7 +121,7 @@ FindEntryStatus find_entry_in_root(EntryName *name, Entry *entryBuffer)
 FindEntryStatus find_entry_by_path(FilePath path, Entry *entryBuffer)
 {
     EntryName name;
-    _Bool result = next_entry(path, &name, &path);
+    bool result = next_entry(path, &name, &path);
 
     if (!result)
     {
@@ -153,7 +154,7 @@ FindEntryStatus find_entry_by_path(FilePath path, Entry *entryBuffer)
     return FINDENTRY_FOUND;
 }
 
-_Bool next_entry(const char *path, EntryName *entry, const char **nextPath)
+bool next_entry(const char *path, EntryName *entry, const char **nextPath)
 {
     const char *endPoint = path, *extensionPoint = (const char *)0x00000000;
     for (uint32_t i = 0; i < 13; i++)
@@ -183,7 +184,7 @@ _Bool next_entry(const char *path, EntryName *entry, const char **nextPath)
         endPoint++;
     }
 
-    return 0;
+    return false;
 
 endEarly:
     byte_fill((void *)entry, sizeof(EntryName), ' '); // Empty characters must be spaces.
@@ -191,7 +192,7 @@ endEarly:
     {
         if (endPoint - extensionPoint > 3)
         {
-            return 0;
+            return false;
         }
 
         copy_to((void *)path, (void *)&(entry->Name), extensionPoint - path - 1); // Ignore the file extension period.
@@ -206,11 +207,11 @@ endEarly:
     {
         if (endPoint - path > 8)
         {
-            return 0;
+            return false;
         }
 
         copy_to((void *)path, (void *)(entry->Name), endPoint - path);
     }
 
-    return 1;
+    return true;
 }
