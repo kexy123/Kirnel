@@ -1,7 +1,9 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief A feature to check from the CPUID.
-typedef enum : unsigned long
+typedef enum : uint32_t
 {
     // Note that EBX is 0x00 - 0x1F, ECX is 0x20 - 0x3F, and EDX is 0x40 - 0x5F.
 

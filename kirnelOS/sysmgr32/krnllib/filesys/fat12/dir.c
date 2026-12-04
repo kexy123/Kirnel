@@ -2,9 +2,10 @@
 #include "cluster.h"
 #include "fat.h"
 #include "filesys/master.h"
-#include "memory/memcopy.h"
 #include "memmgr/paging/paging.h"
+#include "memory/memcopy.h"
 #include "structure.h"
+#include <stdint.h>
 
 /// @brief Compares if two entry names are equal in value.
 /// @param a The first EntryName.
@@ -39,10 +40,10 @@ _Bool entries_are_equal(EntryName *a, EntryName *b)
 /// @param name The entry name to look for.
 /// @param entryBuffer The Entry buffer that will be loaded onto when the entry is found.
 /// @return The status of when the entry was found in the given cluster or not.
-FindEntryStatus find_entry_in_memcluster(MemCluster cluster, unsigned short entryCount, EntryName *name, Entry *entryBuffer)
+FindEntryStatus find_entry_in_memcluster(MemCluster cluster, uint16_t entryCount, EntryName *name, Entry *entryBuffer)
 {
     Entry *entry = (Entry *)cluster;
-    for (unsigned short i = 0; i < entryCount; i++)
+    for (uint16_t i = 0; i < entryCount; i++)
     {
         if (entries_are_equal(name, &entry[i].Name))
         {
@@ -155,7 +156,7 @@ FindEntryStatus find_entry_by_path(FilePath path, Entry *entryBuffer)
 _Bool next_entry(const char *path, EntryName *entry, const char **nextPath)
 {
     const char *endPoint = path, *extensionPoint = (const char *)0x00000000;
-    for (unsigned long i = 0; i < 13; i++)
+    for (uint32_t i = 0; i < 13; i++)
     {
         switch (path[i])
         {

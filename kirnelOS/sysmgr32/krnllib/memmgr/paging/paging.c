@@ -1,7 +1,8 @@
-#include "page_alloc.h"
 #include "paging.h"
 #include "memmgr/kernel_virtual_layout.h"
 #include "memory/memcopy.h"
+#include "page_alloc.h"
+#include <stdint.h>
 
 /// @brief The structure of the virtual memory operations buffer page table.
 typedef struct
@@ -32,10 +33,10 @@ _Bool pagingEnabled = 0;
 PageDirectory *selfMemorySpace = (PageDirectory *)KERNEL_NULL_PTR;
 
 // TODO: Change this if we are using more than one CPU processor.
-unsigned short cpuBufferIndex;
+uint16_t cpuBufferIndex;
 Page *cpuBuffer;
 
-void configure_mem_buffer(unsigned short bufferIndex)
+void configure_mem_buffer(uint16_t bufferIndex)
 {
     cpuBufferIndex = bufferIndex;
     cpuBuffer = &(VIRT_MEMOP_BUFFER->buffers[bufferIndex]);
@@ -54,7 +55,7 @@ void load(void *physicalPage)
 
     PageTable *dir = &VIRT_MEMOP_BUFFER->selfTable;
     (*dir)[cpuBufferIndex + 2] = (PageTableEntry){
-        .Page = (unsigned long)physicalPage >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = 1,
         .UserOrSuper = 0,
@@ -71,11 +72,11 @@ void bootstrap(PageDirectory *directory)
     load(directory);
     PageDirectory *dirLocation = (PageDirectory *)cpuBuffer;
 
-    unsigned long _;
+    uint32_t _;
     PageTable *virtMemOpTable = allocate_strict(1, &_);
 
     (*dirLocation)[1023] = (PageDirectoryEntry){
-        .Page = (unsigned long)virtMemOpTable >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = 1,
         .UserOrSuper = 0,
@@ -87,7 +88,7 @@ void bootstrap(PageDirectory *directory)
 
     // Page directory.
     (*memOpLocation)[0] = (PageTableEntry){
-        .Page = (unsigned long)directory >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)directory >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = 1,
         .UserOrSuper = 0,
@@ -95,7 +96,7 @@ void bootstrap(PageDirectory *directory)
 
     // Page table of index 1023.
     (*memOpLocation)[1] = (PageTableEntry){
-        .Page = (unsigned long)virtMemOpTable >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = 1,
         .UserOrSuper = 0,
@@ -105,7 +106,7 @@ void bootstrap(PageDirectory *directory)
 /// @brief Gets the physical page-aligned address of the given page from the loaded page table.
 /// @param index The index from the page table to find.
 /// @return The physical page-aligned address. If it doesn't exist, it is a null pointer.
-void *get_page(unsigned long index)
+void *get_page(uint32_t index)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTableEntry entry = (*(PageTable *)cpuBuffer)[index];
@@ -120,7 +121,7 @@ void *get_page(unsigned long index)
 /// @brief Gets the physical page-aligned address of the given page table from the loaded page directory.
 /// @param index The index from the page directory to find.
 /// @return The physical page-aligned address. If it doesn't exist, it is a null pointer.
-void *get_page_table(unsigned long index)
+void *get_page_table(uint32_t index)
 {
     // Note: this assumes that the necessary page directory is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageDirectoryEntry entry = (*(PageDirectory *)cpuBuffer)[index];
@@ -139,13 +140,13 @@ void *get_page_table(unsigned long index)
 /// @param userAccessible The page can be accessible by the user; otherwise it is only accessible by the supervisor.
 /// @param global The page is global regardless of page directory changes.
 /// @return The physical page that was mapped to.
-Page *map_page(unsigned long index, void *physicalPage, _Bool canWrite, _Bool userAccessible, _Bool global)
+Page *map_page(uint32_t index, void *physicalPage, _Bool canWrite, _Bool userAccessible, _Bool global)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTable *table = (PageTable *)cpuBuffer;
 
     (*table)[index] = (PageTableEntry){
-        .Page = (unsigned long)physicalPage >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = canWrite,
         .UserOrSuper = userAccessible,
@@ -161,11 +162,11 @@ Page *map_page(unsigned long index, void *physicalPage, _Bool canWrite, _Bool us
 /// @param canWrite The page can be written to; otherwise it is read-only.
 /// @param userAccessible The page can be accessible by the user; otherwise it is only accessible by the supervisor.
 /// @return The physical page that was mapped to.
-PageTable *map_page_table(unsigned long index, void *physicalPage, _Bool canWrite, _Bool userAccessible)
+PageTable *map_page_table(uint32_t index, void *physicalPage, _Bool canWrite, _Bool userAccessible)
 {
     if (physicalPage == (void *)KERNEL_NULL_PTR)
     {
-        unsigned long _;
+        uint32_t _;
         physicalPage = allocate_strict(1, &_);
     }
 
@@ -173,7 +174,7 @@ PageTable *map_page_table(unsigned long index, void *physicalPage, _Bool canWrit
     PageDirectory *directory = (PageDirectory *)cpuBuffer;
 
     (*directory)[index] = (PageDirectoryEntry){
-        .Page = (unsigned long)physicalPage >> PAGE_SIZE_EXP,
+        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
         .Present = 1,
         .ReadOrWrite = canWrite,
         .UserOrSuper = userAccessible,
@@ -185,7 +186,7 @@ PageTable *map_page_table(unsigned long index, void *physicalPage, _Bool canWrit
 /// @brief Unmaps a page from a given index.
 /// @param index The index in the loaded page table to unmap.
 /// @param type Additional instructions for unmapping pages.
-void unmap_page(unsigned long index, PageFreeType type)
+void unmap_page(uint32_t index, PageFreeType type)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTable *table = (PageTable *)cpuBuffer;
@@ -202,7 +203,7 @@ void unmap_page(unsigned long index, PageFreeType type)
 /// @brief Unmaps a page table from a given index.
 /// @param index The index in the loaded page directory to unmap.
 /// @param type Additional instructions for unmapping page tables.
-void unmap_page_table(unsigned long index, PageFreeType type)
+void unmap_page_table(uint32_t index, PageFreeType type)
 {
     // Note: this assumes that the necessary page directory is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageDirectory *table = (PageDirectory *)cpuBuffer;
@@ -229,7 +230,7 @@ void *virt_to_phys(PageDirectory *directory, Address virtualAddress)
     return (void *)((char *)page + virtualAddress.Offset);
 }
 
-void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, unsigned long numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
+void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
 {
     Address physical = (Address){.Address = physicalPageStart};
     physical.Offset = 0;
@@ -276,13 +277,13 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
     }
 }
 
-void map_to_free(PageDirectory *directory, Address virtualPageStart, unsigned long numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
+void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global)
 {
     virtualPageStart.Offset = 0;
 
     while (numPages > 0)
     {
-        unsigned long remainder;
+        uint32_t remainder;
         void *physicalPage = try_allocate(numPages, &remainder);
 
         map(directory, virtualPageStart, physicalPage, numPages - remainder, canWrite, userAccessible, global);
@@ -292,7 +293,7 @@ void map_to_free(PageDirectory *directory, Address virtualPageStart, unsigned lo
     }
 }
 
-void unmap(PageDirectory *directory, Address virtualPageStart, unsigned long numPages, PageFreeType type)
+void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, PageFreeType type)
 {
     virtualPageStart.Offset = 0;
 
@@ -360,7 +361,7 @@ void map_kernel_space(PageDirectory *directory)
 
 PageDirectory *create_directory()
 {
-    unsigned long _;
+    uint32_t _;
     PageDirectory *directory = allocate_strict(1, &_);
 
     bootstrap(directory);

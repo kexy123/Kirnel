@@ -1,8 +1,9 @@
 #include "structure.h"
-#include "memmgr/kernel_virtual_layout.h"
-#include "memmgr/gdt/master.h"
 #include "memmgr/gdt/gdt.h"
+#include "memmgr/gdt/master.h"
+#include "memmgr/kernel_virtual_layout.h"
 #include "memory/memory.h"
+#include <stdint.h>
 
 TSSObject create_tss()
 {
@@ -12,7 +13,7 @@ TSSObject create_tss()
         .SS0 = kernelDataSegment,
     };
 
-    unsigned long segmentSelector = append_segment((unsigned long)location, sizeof(TaskStateSegment) - 1, (SegmentAttributes){.Raw = 0b10001001}, 0, 0);
+    uint32_t segmentSelector = append_segment((uint32_t)location, sizeof(TaskStateSegment) - 1, (SegmentAttributes){.Raw = 0b10001001}, 0, 0);
     return (TSSObject){
         .Selector = segmentSelector,
         .TSS = location,

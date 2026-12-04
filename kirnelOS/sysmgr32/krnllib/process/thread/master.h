@@ -4,6 +4,7 @@
 typedef struct Thread Thread;
 
 #include "process/master.h"
+#include <stdint.h>
 
 /// @brief The [EFLAGS](https://wiki.osdev.org/CPU_Registers_x86#EFLAGS_Register).
 typedef struct __attribute__((packed))
@@ -58,13 +59,13 @@ typedef struct
 {
     // Move these manually.
 
-    /// @brief A segment register. Must only be an unsigned short.
-    unsigned long DS, ES, FS, GS;
+    /// @brief A segment register. Must only be an uint16_t.
+    uint32_t DS, ES, FS, GS;
 
     // In order of the POPAD instruction: https://intel.github.io/SDM/instruction/POPA-POPAD.html
 
     /// @brief A pointer register.
-    unsigned long EDI, ESI;
+    uint32_t EDI, ESI;
 
     /// @brief The stack function base pointer.
     void *EBP;
@@ -73,15 +74,15 @@ typedef struct
     void *Unused;
 
     /// @brief A general CPU register.
-    unsigned long EBX, EDX, ECX, EAX;
+    uint32_t EBX, EDX, ECX, EAX;
 
     // In order of the IRETD instruction: https://intel.github.io/SDM/instruction/IRET-IRETD-IRETQ.html
 
     /// @brief The instruction pointer.
     void *EIP;
 
-    /// @brief The code segment selector. Must only be an unsigned short.
-    unsigned long CS;
+    /// @brief The code segment selector. Must only be an uint16_t.
+    uint32_t CS;
 
     /// @brief The execution flags.
     EFlags EFLAGS;
@@ -89,11 +90,11 @@ typedef struct
     /// @brief The stack pointer.
     void *ESP;
 
-    /// @brief The stack segment selector. Must only be an unsigned short.
-    unsigned long SS;
+    /// @brief The stack segment selector. Must only be an uint16_t.
+    uint32_t SS;
 } CPUContext;
 
-typedef enum : unsigned char
+typedef enum : uint8_t
 {
     /// @brief The thread cannot run. Note that either one of the first and last bits indicates that the thread cannot run.
     THREAD_STATE_NOT_RUNNABLE = 0x81,

@@ -1,10 +1,11 @@
-#include "calls.h"
 #include "master.h"
+#include "calls.h"
+#include <stdint.h>
 
 /// @brief The array of call handles.
 static SystemCallHandle callHandles[256];
 
-void install_syscall(unsigned long callCode, SystemCallHandle handle)
+void install_syscall(uint32_t callCode, SystemCallHandle handle)
 {
     callHandles[callCode] = handle;
 }

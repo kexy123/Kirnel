@@ -1,6 +1,7 @@
 #include "string.hpp"
+#include <stdint.h>
 
-unsigned long KirnelOS::String::LengthOf(const char *string)
+uint32_t KirnelOS::String::LengthOf(const char *string)
 {
     const char *old = string;
 

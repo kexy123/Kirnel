@@ -1,6 +1,7 @@
 #include "master.h"
 #include "structure.h"
 #include "utils/portcall.h"
+#include <stdint.h>
 
 /// @brief Loads the given interrupt descriptor table with the given address to the descriptor.
 /// @param descriptor The address of the IDTDescriptor.
@@ -9,7 +10,7 @@ __attribute__((__cdecl__)) extern void load_idt(IDTDescriptor *descriptor);
 void init_idt()
 {
     interruptDescriptor.Limit = sizeof(IDTEntry) * 256 - 1;
-    interruptDescriptor.Base = (unsigned long)&idtTable;
+    interruptDescriptor.Base = (uint32_t)&idtTable;
 
     // Initialise the Programmable Interrupt Controller for hardware interrupts.
     // Specification: https://wiki.osdev.org/8259_PIC#Initialisation

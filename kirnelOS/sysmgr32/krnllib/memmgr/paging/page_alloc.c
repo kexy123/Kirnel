@@ -1,8 +1,9 @@
 #include "page_alloc.h"
+#include "bit.h"
 #include "mem_segments.h"
 #include "memmgr/kernel_virtual_layout.h"
-#include "bit.h"
 #include "utils/flow.h"
+#include <stdint.h>
 
 #define MAXIMUM_ORDERS (21) // The maximum number of orders in the buddy allocation tree for 32-bit memory.
 
@@ -10,9 +11,9 @@
 static AllocationNode *allocationTree[MAXIMUM_ORDERS];
 
 /// @brief The highest order of the allocation tree. This means that there are orders between 0..highestOrder, and the number of total orders is highestOrder + 1.
-unsigned long highestOrder;
+uint32_t highestOrder;
 
-unsigned long allocationTreeLength;
+uint32_t allocationTreeLength;
 
 const char *treeLocation;
 
@@ -20,7 +21,7 @@ const char *treeLocation;
 /// @param order The order to go in.
 /// @param index The index in the order free list. Note that it is 1-indexed, and the first element is not a usable AllocationNode.
 /// @return The pointer to the AllocationNode.
-static inline AllocationNode *get_allocation_node(int order, unsigned long index)
+static inline AllocationNode *get_allocation_node(int order, uint32_t index)
 {
     return allocationTree[order] + index - 1;
 }
@@ -29,7 +30,7 @@ static inline AllocationNode *get_allocation_node(int order, unsigned long index
 /// @param order The order the AllocationNode is in.
 /// @param node The AllocationNode.
 /// @return The index of the AllocationNode.
-static inline unsigned long get_index_of_node(int order, AllocationNode *node)
+static inline uint32_t get_index_of_node(int order, AllocationNode *node)
 {
     return node - allocationTree[order] - 1;
 }
@@ -64,7 +65,7 @@ void dissolve_page(int order, AllocationNode *node)
 /// @param order The order to insert the AllocationNode in.
 /// @param index The 0-indexed page that the AllocationNode points to.
 /// @return The new AllocationNode.
-AllocationNode *append(int order, unsigned long index)
+AllocationNode *append(int order, uint32_t index)
 {
     AllocationNode *node = get_allocation_node(order, index + 2);
 
@@ -84,7 +85,7 @@ AllocationNode *append(int order, unsigned long index)
 /// @brief Appends an AllocationNode and performs a cascading merge with its buddies if possible.
 /// @param order The order to insert the AllocationNode in.
 /// @param index The 0-indexed page that the AllocationNode points to.
-void cascade_add(unsigned long order, unsigned long index)
+void cascade_add(uint32_t order, uint32_t index)
 {
     while (order < highestOrder)
     {
@@ -110,7 +111,7 @@ void cascade_add(unsigned long order, unsigned long index)
 /// @return The left AllocationNode.
 AllocationNode *split(int order, AllocationNode *node)
 {
-    unsigned long index = get_index_of_node(order, node);
+    uint32_t index = get_index_of_node(order, node);
 
     AllocationNode *left = append(order - 1, index * 2); // Left child.
     append(order - 1, index * 2 + 1);                    // Right child.
@@ -123,10 +124,10 @@ AllocationNode *split(int order, AllocationNode *node)
 /// @brief Finds and splits a higher-order block down to the block of the desired target.
 /// @param orderTarget The order to split down to.
 /// @return The AllocationNode that has been created from the split.
-AllocationNode *cascade_split(unsigned long orderTarget)
+AllocationNode *cascade_split(uint32_t orderTarget)
 {
     AllocationNode *start, *candidate;
-    unsigned long order = orderTarget;
+    uint32_t order = orderTarget;
     while (1)
     {
         // Find a higher AllocationNode.
@@ -158,11 +159,11 @@ AllocationNode *cascade_split(unsigned long orderTarget)
 /// @brief Adds the usable range to the memory allocation tree.
 /// @param baseAddress The starting address of the usable range.
 /// @param endAddress The ending address of the usable range.
-void add_range(unsigned long baseAddress, unsigned long endAddress)
+void add_range(uint32_t baseAddress, uint32_t endAddress)
 {
     // Align to pages.
-    unsigned long pageStart = baseAddress >> PAGE_SIZE_EXP;
-    unsigned long pageEnd = endAddress >> PAGE_SIZE_EXP;
+    uint32_t pageStart = baseAddress >> PAGE_SIZE_EXP;
+    uint32_t pageEnd = endAddress >> PAGE_SIZE_EXP;
 
     if ((baseAddress & 0x00000FFF) != 0)
     {
@@ -172,12 +173,12 @@ void add_range(unsigned long baseAddress, unsigned long endAddress)
     }
 
     // Decumulate the range and add the optimal blocks.
-    unsigned long range = pageEnd - pageStart;
-    unsigned long current = pageStart;
+    uint32_t range = pageEnd - pageStart;
+    uint32_t current = pageStart;
     while (range > 0)
     {
-        unsigned long maxOrder;
-        unsigned long rangeMaxOrder = 31 - __builtin_clz(range);
+        uint32_t maxOrder;
+        uint32_t rangeMaxOrder = 31 - __builtin_clz(range);
 
         if (current == 0) // 0 is aligned to the highest possible order.
         {
@@ -203,7 +204,7 @@ void add_range(unsigned long baseAddress, unsigned long endAddress)
 void compute_allocation_tree_length()
 {
     allocationTreeLength = 0;
-    for (unsigned long i = 0; i <= highestOrder; i++)
+    for (uint32_t i = 0; i <= highestOrder; i++)
     {
         // Each order has one extra element on a power of two. Note that order 0 is the deepest in the tree.
         allocationTree[highestOrder - i] = (AllocationNode *)allocationTreeLength;
@@ -215,7 +216,7 @@ void compute_allocation_tree_length()
 /// @return The starting pointer of the memory segment that can be used.
 const MemorySegmentEntry *find_sufficient_tree()
 {
-    for (unsigned long i = 0; i < numSegments; i++)
+    for (uint32_t i = 0; i < numSegments; i++)
     {
         if (memorySegments[i].RegionType != Usable)
         {
@@ -241,9 +242,9 @@ const MemorySegmentEntry *find_sufficient_tree()
     return (MemorySegmentEntry *)0;
 }
 
-void *allocate_strict(unsigned long numPages, unsigned long *remainder)
+void *allocate_strict(uint32_t numPages, uint32_t *remainder)
 {
-    unsigned long order = lowest_exp2(numPages);
+    uint32_t order = lowest_exp2(numPages);
 
     *remainder = (1UL << order) - numPages;
 
@@ -255,9 +256,9 @@ void *allocate_strict(unsigned long numPages, unsigned long *remainder)
     return location;
 }
 
-void *try_allocate(unsigned long numPages, unsigned long *remainder)
+void *try_allocate(uint32_t numPages, uint32_t *remainder)
 {
-    unsigned long order = highest_exp2(numPages);
+    uint32_t order = highest_exp2(numPages);
 
     *remainder = numPages - (1UL << order);
 
@@ -269,15 +270,15 @@ void *try_allocate(unsigned long numPages, unsigned long *remainder)
     return location;
 }
 
-void deallocate(unsigned long order, void *address)
+void deallocate(uint32_t order, void *address)
 {
-    if ((unsigned long)address & ((PAGE_SIZE << order) - 1))
+    if ((uint32_t)address & ((PAGE_SIZE << order) - 1))
     {
         // The address is not aligned to pages.
         return;
     }
 
-    unsigned long page = (unsigned long)address >> PAGE_SIZE_EXP;
+    uint32_t page = (uint32_t)address >> PAGE_SIZE_EXP;
     cascade_add(order, page >> order);
 }
 
@@ -287,11 +288,11 @@ void init_allocator()
     compute_allocation_tree_length();
 
     const MemorySegmentEntry *segment = find_sufficient_tree();
-    unsigned long start = (unsigned long)segment->BaseAddress;
-    for (unsigned long i = 0; i <= highestOrder; i++)
+    uint32_t start = (uint32_t)segment->BaseAddress;
+    for (uint32_t i = 0; i <= highestOrder; i++)
     {
         // Add the offset to each order.
-        AllocationNode *startingNode = (allocationTree[i] = (AllocationNode *)((unsigned long)allocationTree[i] + start));
+        AllocationNode *startingNode = (allocationTree[i] = (AllocationNode *)((uint32_t)allocationTree[i] + start));
 
         // Link to itself to mark it as an empty list.
         startingNode->Next = 1;
@@ -301,7 +302,7 @@ void init_allocator()
     // TODO: Functions that allow allocation at specific locations.
     add_range(segment->BaseAddress + allocationTreeLength, segment->BaseAddress + segment->SegmentLength);
 
-    treeLocation = (char *)(unsigned long)segment->BaseAddress;
+    treeLocation = (char *)(uint32_t)segment->BaseAddress;
 }
 
 void locate_allocator()
@@ -310,10 +311,10 @@ void locate_allocator()
     highestOrder = lowest_exp2(memoryEnd) - PAGE_SIZE_EXP;
 
     compute_allocation_tree_length();
-    for (unsigned long i = 0; i <= highestOrder; i++)
+    for (uint32_t i = 0; i <= highestOrder; i++)
     {
         // Add the dedicated address of the allocation tree offset.
-        allocationTree[i] = (AllocationNode *)((unsigned long)allocationTree[i] + kernelPageAllocTree.Address);
+        allocationTree[i] = (AllocationNode *)((uint32_t)allocationTree[i] + kernelPageAllocTree.Address);
     }
 
     treeLocation = (char *)kernelPageAllocTree.Address;

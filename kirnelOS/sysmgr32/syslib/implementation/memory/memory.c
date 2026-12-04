@@ -1,9 +1,10 @@
+#include "memory/memory.h"
 #include "bit.h"
 #include "memory/memcopy.h"
-#include "memory/memory.h"
+#include <stdint.h>
 
 /// @brief The length of a block in the heap in bytes.
-typedef unsigned long HeapLength;
+typedef uint32_t HeapLength;
 
 /// @brief The flags of a block in the heap.
 typedef union
@@ -15,7 +16,7 @@ typedef union
     };
 
     /// @brief The raw bits of the heap flags.
-    unsigned long Raw;
+    uint32_t Raw;
 } HeapFlags;
 
 /// @brief The starting metadata of a free heap block.
@@ -60,7 +61,7 @@ static char *heapMax = (char *)__HEAP_END;
 void push(void *location)
 {
     FreeHeap *freeBlock = (FreeHeap *)location;
-    unsigned long index = highest_exp2(freeBlock->Length) - __HEAP_ATOMIC;
+    uint32_t index = highest_exp2(freeBlock->Length) - __HEAP_ATOMIC;
 
     // Connect from heapTop <-> nextBlock to heapTop <-> freeBlock <-> nextBlock.
     FreeHeap *nextBlock = heapTop[index];
@@ -86,7 +87,7 @@ void dissolve(void *location)
     if (previous == 0)
     {
         // This heap block is connected to the heapTop pointer, so refer to that pointer.
-        unsigned long index = highest_exp2(main->Length) - __HEAP_ATOMIC;
+        uint32_t index = highest_exp2(main->Length) - __HEAP_ATOMIC;
         heapTop[index] = next;
     }
     else
@@ -105,7 +106,7 @@ void dissolve(void *location)
 /// @param size The size of the entire block, including the metadata.
 /// @param free The block should be in a free state and should be part of a free list; otherwise it is used. Note that if free, it will not merge with other free blocks.
 /// @return The starting location of the usable data.
-void *init_block(void *location, unsigned long size, _Bool free)
+void *init_block(void *location, uint32_t size, _Bool free)
 {
     // Add the length of the heap block at both ends.
     HeapLength *length = (HeapLength *)location;
@@ -131,7 +132,7 @@ void *init_block(void *location, unsigned long size, _Bool free)
 /// @brief Attempts to split a heap block into two parts to remove internal fragmentation. If the partition can cause a bad heap block, it will not be split. The left partition is the one that accomodates the given size.
 /// @param location The block to partition. This starts at the metadata point.
 /// @param size The number of useable bytes to keep when partitioning.
-void try_partition(void *location, unsigned long size)
+void try_partition(void *location, uint32_t size)
 {
     HeapLength length = *(HeapLength *)location;
 
@@ -152,10 +153,10 @@ void try_partition(void *location, unsigned long size)
 /// @brief Expands the heap to accomodate a block of the given size and returns the block in a used state.
 /// @param size The number of bytes to allocate.
 /// @return The starting usable byte of the block.
-void *expand(unsigned long size)
+void *expand(uint32_t size)
 {
     char *freeBlock = heapEnd;
-    unsigned long blockSize = __HEAP_HEADER_SIZE + size;
+    uint32_t blockSize = __HEAP_HEADER_SIZE + size;
 
     heapEnd += blockSize;
     if (heapEnd > heapMax)
@@ -166,15 +167,15 @@ void *expand(unsigned long size)
     return init_block(freeBlock, blockSize, 0);
 }
 
-void *allocate_bytes(unsigned long size)
+void *allocate_bytes(uint32_t size)
 {
-    unsigned long exponent = lowest_exp2(size);
+    uint32_t exponent = lowest_exp2(size);
     if (exponent < __HEAP_ATOMIC)
     {
         exponent = __HEAP_ATOMIC;
     }
 
-    for (unsigned long orderIndex = exponent - __HEAP_ATOMIC; orderIndex < __HEAP_NUM_ORDERS; orderIndex++)
+    for (uint32_t orderIndex = exponent - __HEAP_ATOMIC; orderIndex < __HEAP_NUM_ORDERS; orderIndex++)
     {
         char *location = (char *)heapTop[orderIndex];
         if (location == 0)
@@ -190,7 +191,7 @@ void *allocate_bytes(unsigned long size)
     return expand(1UL << exponent);
 }
 
-void *allocate_empty(unsigned long size)
+void *allocate_empty(uint32_t size)
 {
     void *heapMemory = allocate_bytes(size);
     zero_fill(heapMemory, size);
@@ -241,7 +242,7 @@ void free_mem(void *object)
     init_block(freeLocation, totalLength, 1);
 }
 
-void move_heap(unsigned long heapMinimum, unsigned long heapMaximum)
+void move_heap(uint32_t heapMinimum, uint32_t heapMaximum)
 {
     heapMin = heapEnd = (char *)heapMinimum;
     heapMax = (char *)heapMaximum;

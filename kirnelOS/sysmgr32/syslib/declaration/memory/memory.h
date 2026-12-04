@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #define __CODE_SPACE (0x00000000UL) // The starting location of the process code space.
 
 #define __HEAP_START (0x10000000UL) // The starting location of the process heap space.
@@ -21,12 +23,12 @@
 /// @brief Allocates memory from the heap.
 /// @param size The number of bytes to allocate. Note that you may not get the exact number of bytes.
 /// @return The starting pointer of the free memory.
-void *allocate_bytes(unsigned long size);
+void *allocate_bytes(uint32_t size);
 
 /// @brief Allocates memory from the heap and clears out the garbage beforehand.
 /// @param size The number of bytes to allocate. Note that you may not get the exact number of bytes.
 /// @return The starting pointer of the free cleared memory.
-void *allocate_empty(unsigned long size);
+void *allocate_empty(uint32_t size);
 
 /// @brief Frees memory from the heap.
 /// @param object The object to free.
@@ -35,4 +37,4 @@ void free_mem(void *object);
 /// @brief Moves the heap.
 /// @param heapMinimum The heap's lower boundary.
 /// @param heapMaximum The heap's upper boundary.
-void move_heap(unsigned long heapMinimum, unsigned long heapMaximum);
+void move_heap(uint32_t heapMinimum, uint32_t heapMaximum);

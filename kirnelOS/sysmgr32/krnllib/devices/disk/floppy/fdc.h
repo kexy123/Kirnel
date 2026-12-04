@@ -1,7 +1,9 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief The [ports](https://wiki.osdev.org/Floppy_Disk_Controller#Registers) of the floppy disk controller.
-typedef enum : unsigned short
+typedef enum : uint16_t
 {
     /// @brief Used to configure the floppy disk controller.
     FDR_DIGITAL_OUTPUT_REGISTER = 0x3F2,
@@ -11,7 +13,7 @@ typedef enum : unsigned short
 } FloppyDiskRegisters;
 
 /// @brief The [commands](https://wiki.osdev.org/Floppy_Disk_Controller#Commands) of the floppy disk controller.
-typedef enum : unsigned char
+typedef enum : uint8_t
 {
     /// @brief Generates an IRQ6.
     FDC_GEN_IRQ = 0x02,
@@ -35,12 +37,12 @@ typedef enum : unsigned char
 /// @brief Sends a byte to the floppy disk controller of the given port if the FDC allows it.
 /// @param port The port to send the byte to.
 /// @param byte The byte to send.
-__attribute__((__cdecl__)) extern void send_fdc_command(unsigned short port, unsigned char byte);
+__attribute__((__cdecl__)) extern void send_fdc_command(uint16_t port, uint8_t byte);
 
 /// @brief Reads the byte from a port in the floppy disk controller if it allows it.
 /// @param port The port to read from.
 /// @return The returned byte.
-__attribute__((__cdecl__)) extern unsigned char read_fdc_command(unsigned short port);
+__attribute__((__cdecl__)) extern uint8_t read_fdc_command(uint16_t port);
 
 /// @brief Waits until the floppy disk controller has completed its operation and raised an IRQ6.
 /// @param senseInterrupt Once IRQ6 is raised, should a sense interrupt command (0x08) be sent to the FDR_DATA_FIFO.

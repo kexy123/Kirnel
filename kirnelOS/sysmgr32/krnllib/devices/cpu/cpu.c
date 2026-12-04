@@ -1,11 +1,12 @@
 #include "cpu.h"
+#include <stdint.h>
 
 static _Bool hasCPUID = 0;
 
 /// @brief Gets the CPUID bitset of features from the given register type.
 /// @param registerType The register to read from. 0 for EBX, 1 for ECX, and 2 for EDX.
 /// @return The bitset of the specified register.
-__attribute__((__cdecl__)) extern unsigned long get_cpuid_feature(unsigned long registerType);
+__attribute__((__cdecl__)) extern uint32_t get_cpuid_feature(uint32_t registerType);
 
 /// @brief Checks if the CPU contains a CPUID.
 /// @return True if the CPU contains a CPUID; otherwise false.
@@ -24,9 +25,9 @@ _Bool has_feature(CPUIDFeature feature)
         return 0;
     }
 
-    unsigned long registerType = feature / 0x20;
-    unsigned long bit = feature % 0x20;
+    uint32_t registerType = feature / 0x20;
+    uint32_t bit = feature % 0x20;
 
-    unsigned long bitset = get_cpuid_feature(registerType);
+    uint32_t bitset = get_cpuid_feature(registerType);
     return bitset & (1UL << bit) ? 1 : 0;
 }

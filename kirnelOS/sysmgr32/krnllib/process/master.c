@@ -1,14 +1,15 @@
-#include "bit.h"
 #include "filesys/master.h"
+#include "bit.h"
 #include "master.h"
 #include "memmgr/kernel_virtual_layout.h"
 #include "memmgr/paging/page_alloc.h"
 #include "memmgr/paging/paging.h"
 #include "memory/memory.h"
+#include <stdint.h>
 
 Process *create_process(FilePath executable)
 {
-    static unsigned long currentProcID = 0; // Note that currentProcID will start at 1.
+    static uint32_t currentProcID = 0; // Note that currentProcID will start at 1.
 
     Process *newProcess = allocate_empty(sizeof(Process));
 
@@ -21,7 +22,7 @@ Process *create_process(FilePath executable)
     }
 
     // Load then close file.
-    unsigned long numPages = (program.FileSize >> PAGE_SIZE_EXP) + 1, remainder;
+    uint32_t numPages = (program.FileSize >> PAGE_SIZE_EXP) + 1, remainder;
     void *location = allocate_strict(numPages, &remainder);
     _Bool success = fileSystem->load_all(program, (char *)location);
 

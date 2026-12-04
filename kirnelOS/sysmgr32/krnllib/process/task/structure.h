@@ -1,52 +1,54 @@
 #pragma once
 
 #include "process/thread/master.h"
+#include <stdint.h>
 
 /// @brief Specification of the [task state segment](https://wiki.osdev.org/Task_State_Segment#Protected_Mode).
 typedef struct __attribute__((packed))
 {
-    unsigned long PreviousTaskSegmentSelector;
-    
+    uint32_t PreviousTaskSegmentSelector;
+
     /// @brief The stack pointer to go to for privilege level change to ring 0.
     void *ESP0;
 
     /// @brief The stack segment to use for privilege level change to ring 0.
-    unsigned long SS0;
+    uint32_t SS0;
 
     /// @brief The stack pointer to go to for privilege level change to ring 1.
     void *ESP1;
 
     /// @brief The stack segment to use for privilege level change to ring 1.
-    unsigned long SS1;
+    uint32_t SS1;
 
     /// @brief The stack pointer to go to for privilege level change to ring 2.
     void *ESP2;
 
     /// @brief The stack segment to use for privilege level change to ring 2.
-    unsigned long SS2;
+    uint32_t SS2;
 
-    unsigned long CR3;
+    uint32_t CR3;
     void *EIP;
     EFlags EFLAGS;
 
-    unsigned long EAX, ECX, EDX, EBX;
-    unsigned long ESP, EBP;
-    unsigned long ESI, EDI;
+    uint32_t EAX, ECX, EDX, EBX;
+    uint32_t ESP, EBP;
+    uint32_t ESI, EDI;
 
-    unsigned long ES, CS, SS, DS, FS, GS;
-    unsigned long LDTR;
+    uint32_t ES, CS, SS, DS, FS, GS;
+    uint32_t LDTR;
 
     unsigned DebugTrap : 1;
     unsigned : 15;
-    unsigned short IOBitmapOffset;
+    uint16_t IOBitmapOffset;
 
-    unsigned long SSP;
+    uint32_t SSP;
 } TaskStateSegment;
 
 /// @brief Information about the task state segment.
-typedef struct {
+typedef struct
+{
     /// @brief The selector for the task state segment.
-    const unsigned long Selector;
+    const uint32_t Selector;
 
     /// @brief The location of the task state segment.
     TaskStateSegment const *TSS;

@@ -1,16 +1,18 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief The kernel code segment.
-extern unsigned short kernelCodeSegment;
+extern uint16_t kernelCodeSegment;
 
 /// @brief The kernel data segment.
-extern unsigned short kernelDataSegment;
+extern uint16_t kernelDataSegment;
 
 /// @brief The user code segment.
-extern unsigned short userCodeSegment;
+extern uint16_t userCodeSegment;
 
 /// @brief The user data segment.
-extern unsigned short userDataSegment;
+extern uint16_t userDataSegment;
 
 /// @brief Creates and initialises the global descriptor table for this operating system.
 void create_os_gdt();

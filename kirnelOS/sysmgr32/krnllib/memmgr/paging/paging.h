@@ -1,6 +1,7 @@
 #pragma once
 
 #include "page_alloc.h"
+#include <stdint.h>
 
 #define NUM_ENTRIES (1024) // The number of entries in both the PageTable and PageDirectory.
 
@@ -107,7 +108,7 @@ typedef union
     void *Address;
 
     /// @brief The address as a number.
-    unsigned long Raw;
+    uint32_t Raw;
 } Address;
 
 /// @brief A fixed array of page table entries that point to physical pages in memory.
@@ -117,7 +118,7 @@ typedef PageTableEntry PageTable[NUM_ENTRIES];
 typedef PageDirectoryEntry PageDirectory[NUM_ENTRIES];
 
 /// @brief A physical page.
-typedef unsigned char Page[PAGE_SIZE];
+typedef uint8_t Page[PAGE_SIZE];
 
 /// @brief Is set if paging is enabled.
 extern _Bool pagingEnabled;
@@ -127,7 +128,7 @@ extern PageDirectory *selfMemorySpace;
 
 /// @brief Configures the virtual memory operations buffer for this CPU.
 /// @param bufferIndex The buffer index to give. It must be unique against other CPUs.
-void configure_mem_buffer(unsigned short bufferIndex);
+void configure_mem_buffer(uint16_t bufferIndex);
 
 /// @brief Translates a virtual into a physical address. The null pointer cannot be used as an address to translate.
 /// @param directory The directory to translate.
@@ -143,7 +144,7 @@ void *virt_to_phys(PageDirectory *directory, Address virtualAddress);
 /// @param canWrite The pages can be written to; otherwise they are read-only.
 /// @param userAccessible The pages can be accessible by the user; otherwise they are only accessible by the supervisor.
 /// @param global The pages are global regardless of page directory changes.
-void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, unsigned long numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
+void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
 
 /// @brief Allocates pages and maps them at the given starting virtual address.
 /// @param directory The directory to map to.
@@ -152,14 +153,14 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
 /// @param canWrite The pages can be written to; otherwise they are read-only.
 /// @param userAccessible The pages can be accessible by the user; otherwise they are only accessible by the supervisor.
 /// @param global The pages are global regardless of page directory changes.
-void map_to_free(PageDirectory *directory, Address virtualPageStart, unsigned long numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
+void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, _Bool canWrite, _Bool userAccessible, _Bool global);
 
 /// @brief Unmaps starting from the given virtual page by the numPages.
 /// @param directory The directory to unmap.
 /// @param virtualPageStart The starting virtual page-aligned address to unmap.
 /// @param numPages The number of pages to unmap.
 /// @param type Additional instructions for unmapping pages.
-void unmap(PageDirectory *directory, Address virtualPageStart, unsigned long numPages, PageFreeType type);
+void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, PageFreeType type);
 
 /// @brief Creates an empty PageDirectory.
 /// @return The physical address of where the PageDirectory was created.

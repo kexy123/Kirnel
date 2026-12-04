@@ -1,7 +1,9 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief List of memory segment types.
-typedef enum : unsigned long
+typedef enum : uint32_t
 {
     /// @brief The memory is usable to code in the operating system.
     Usable = 1,
@@ -26,28 +28,28 @@ typedef enum : unsigned long
 typedef struct __attribute__((packed))
 {
     /// @brief The starting address of the segment entry.
-    unsigned long long BaseAddress;
+    uint64_t BaseAddress;
 
     /// @brief The length of the segment.
-    unsigned long long SegmentLength;
+    uint64_t SegmentLength;
 
     /// @brief The memory segment type.
     MemorySegmentType RegionType;
 
     /// @brief Extended attributes by the [ACPI](https://en.wikipedia.org/wiki/ACPI).
-    unsigned long ExtendedAttributes;
+    uint32_t ExtendedAttributes;
 } MemorySegmentEntry;
 
 extern const MemorySegmentEntry *const memorySegments;
 
 /// @brief The number of memory segments.
-extern unsigned long numSegments;
+extern uint32_t numSegments;
 
 /// @brief The start of the physical memory.
-extern unsigned long memoryStart;
+extern uint32_t memoryStart;
 
 /// @brief The end of the physical memory.
-extern unsigned long memoryEnd;
+extern uint32_t memoryEnd;
 
 /// @brief Analyses the memory segments given by the BIOS.
 void analyse_mem_segments();

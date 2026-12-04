@@ -1,6 +1,7 @@
 #pragma once
 
 #include "filesys/master.h"
+#include <stdint.h>
 
 #define ENTRY_NAME_BYTES (8)     // The maximum length that a file name can be.
 #define ENTRY_FILE_EXT_BYTES (3) // The maximum length that a file extension can be.
@@ -56,34 +57,34 @@ typedef struct __attribute__((packed))
     EntryAttributes Attributes;
 
     /// @brief Reserved.
-    unsigned char NTReserved;
+    uint8_t NTReserved;
 
     /// @brief The time of creation of this file/folder in 10 ms units.
-    unsigned char CreationTimeTenths;
+    uint8_t CreationTimeTenths;
 
     /// @brief The time of creation of this file/folder.
-    unsigned short CreationTime;
+    uint16_t CreationTime;
 
     /// @brief The date of creation of this file/folder.
-    unsigned short CreationDate;
+    uint16_t CreationDate;
 
     /// @brief The date of when the file/folder was last accessed.
-    unsigned short LastAccessDate;
+    uint16_t LastAccessDate;
 
     /// @brief The high bits of the starting entry cluster of this file/folder.
-    unsigned short FirstClusterHigh;
+    uint16_t FirstClusterHigh;
 
     /// @brief The last time of when this file/folder was written.
-    unsigned short LastWriteTime;
+    uint16_t LastWriteTime;
 
     /// @brief The last date of when this file/folder was written.
-    unsigned short LastWriteDate;
+    uint16_t LastWriteDate;
 
     /// @brief The low bits of the starting entry cluster of this file/folder.
-    unsigned short FirstClusterLow;
+    uint16_t FirstClusterLow;
 
     /// @brief The size of the file in bytes.
-    unsigned long FileSize;
+    uint32_t FileSize;
 } Entry;
 
 /// @brief The status when finding an entry in a folder; should be FINDENTRY_FOUND.

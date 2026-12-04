@@ -2,6 +2,7 @@
 #include "interrupts/handle/fdc_interrupts.h"
 #include "utils/flow.h"
 #include "utils/portcall.h"
+#include <stdint.h>
 
 void yield_fdc_finish(_Bool senseInterrupt)
 {
@@ -44,7 +45,7 @@ void specify_fdc()
     // https://wiki.osdev.org/Floppy_Disk_Controller#Specify
     send_fdc_command(FDR_DATA_FIFO, FDC_SPECIFY); // Specify command.
     send_fdc_command(FDR_DATA_FIFO, 0b11011111);
-    
+
     send_fdc_command(FDR_DATA_FIFO, FDC_GEN_IRQ);
 }
 
@@ -55,9 +56,9 @@ void calibrate_fdc()
     send_fdc_command(FDR_DATA_FIFO, 0x00); // Drive 0.
     yield_fdc_finish(1);
 
-    // unsigned char status = read_fdc_command(FDR_DATA_FIFO);
+    // uint8_t status = read_fdc_command(FDR_DATA_FIFO);
     read_fdc_command(FDR_DATA_FIFO); // TODO: Use status variable.
-    unsigned char presentCylinder = read_fdc_command(FDR_DATA_FIFO);
+    uint8_t presentCylinder = read_fdc_command(FDR_DATA_FIFO);
 
     if (presentCylinder != 0)
     {

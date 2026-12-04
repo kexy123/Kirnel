@@ -6,6 +6,7 @@
 #include "memmgr/paging/paging.h"
 #include "next_stage.h"
 #include "vga/out.h"
+#include <stdint.h>
 
 /// @brief The starting method upon boot being initiated by the boot sector.
 void load_kernel()
@@ -23,7 +24,7 @@ void load_kernel()
     {
         print_ln("Kernel found.");
 
-        unsigned long numPages = (kernel.FileSize >> PAGE_SIZE_EXP) + 1, remainder;
+        uint32_t numPages = (kernel.FileSize >> PAGE_SIZE_EXP) + 1, remainder;
         void *location = allocate_strict(numPages, &remainder);
 
         map(selfMemorySpace, kernelSpace, location, numPages + remainder, 1, 0, 1); // Dedicated kernel space. Note that map_to_free will not work here.
@@ -35,8 +36,7 @@ void load_kernel()
 }
 
 /// @brief Loads the kernel into memory at 0xD000 to jump to later.
-__attribute__((used, noreturn))
-void krnl_boot(void)
+__attribute__((used, noreturn)) void krnl_boot(void)
 {
     clear_screen();
 

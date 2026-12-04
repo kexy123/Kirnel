@@ -1,12 +1,14 @@
 #pragma once
 
+#include <stdint.h>
+
 #define INTERRUPT_REQUEST_START (0x20) // The starting interrupt request vector.
 
 /// @brief The IDT entry flags.
 typedef union
 {
     /// @brief The raw bits of the IDT flags.
-    unsigned char Raw;
+    uint8_t Raw;
 
     struct __attribute__((packed))
     {
@@ -28,29 +30,29 @@ typedef union
 typedef struct __attribute__((packed))
 {
     /// @brief The low bits of the address to the entry point for when the interrupt is called.
-    unsigned short OffsetLow;
+    uint16_t OffsetLow;
 
     /// @brief The [segment selector](https://wiki.osdev.org/Segment_Selector) to use when accessing the address.
-    unsigned short SegmentSelector;
+    uint16_t SegmentSelector;
 
     /// @brief Reserved; always 0.
-    unsigned char Reserved;
+    uint8_t Reserved;
 
     /// @brief The flags of the IDT entry.
     IDTEntryFlags Flags;
 
     /// @brief The high bits of the address to the entry point for when the interrupt is called.
-    unsigned short OffsetHigh;
+    uint16_t OffsetHigh;
 } IDTEntry;
 
 /// @brief The descriptor for the interrupt descriptor table.
 typedef struct __attribute__((packed))
 {
     /// @brief The size of the interrupt descriptor table.
-    unsigned short Limit;
+    uint16_t Limit;
 
     /// @brief The starting address of the interrupt descriptor table.
-    unsigned long Base;
+    uint32_t Base;
 } IDTDescriptor;
 
 typedef void (*InterruptFunction)(void);

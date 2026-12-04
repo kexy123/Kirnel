@@ -1,6 +1,7 @@
 #pragma once
 
 #include "devices/disk/structure.h"
+#include <stdint.h>
 
 #define SECTORS_PER_CYLINDER (18) // Specification for CHS in a 1.44 MB floppy disk.
 
@@ -9,4 +10,4 @@
 /// @param cylinder The location to assign the cylinder value at.
 /// @param head The location to assign the head value at.
 /// @param sector The location to assign the sector value at.
-void lba_to_chs(LogicalBlockAddress address, unsigned char *cylinder, unsigned char *head, unsigned char *sector);
+void lba_to_chs(LogicalBlockAddress address, uint8_t *cylinder, uint8_t *head, uint8_t *sector);

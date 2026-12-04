@@ -1,9 +1,10 @@
 #pragma once
 
 #include "cluster.h"
+#include <stdint.h>
 
 /// @brief Refers to the address of the starting byte of a FAT in memory.
-typedef unsigned char *MemFAT;
+typedef uint8_t *MemFAT;
 
 /// @brief The status when getting the next cluster; should be NEXTCLUSTER_OK.
 typedef enum

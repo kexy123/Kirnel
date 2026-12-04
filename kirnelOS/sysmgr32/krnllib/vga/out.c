@@ -1,5 +1,6 @@
-#include "convert/int.h"
 #include "out.h"
+#include "convert/int.h"
+#include <stdint.h>
 
 #define VGA_WIDTH (80)  // The VGA width.
 #define VGA_HEIGHT (25) // The VGA height.
@@ -58,7 +59,7 @@ void print_s(const char *message)
 void print_sv(StringView message)
 {
     const char *str = message.String;
-    for (unsigned long i = 0; i < message.Length; i++)
+    for (uint32_t i = 0; i < message.Length; i++)
     {
         print_c(*str);
 
@@ -67,13 +68,13 @@ void print_sv(StringView message)
     }
 }
 
-void print_uint(unsigned long num)
+void print_uint(uint32_t num)
 {
     const char *result = uint_to_str(num);
     print_s(result);
 }
 
-void print_uintx(unsigned long num)
+void print_uintx(uint32_t num)
 {
     const char *result = uint_to_strx(num, 0);
     print_s("0x");
@@ -92,11 +93,11 @@ void print_bool(_Bool boolean)
     }
 }
 
-void print_hex(void *source, unsigned long numBytes)
+void print_hex(void *source, uint32_t numBytes)
 {
-    unsigned char *sourcePtr = (unsigned char *)source;
+    uint8_t *sourcePtr = (uint8_t *)source;
 
-    for (unsigned long i = 0; i < numBytes; i++)
+    for (uint32_t i = 0; i < numBytes; i++)
     {
         const char *result = uint_to_strx(*sourcePtr, 2);
         print_s(result);

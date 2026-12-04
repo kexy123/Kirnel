@@ -1,11 +1,12 @@
 #include "master.h"
-#include "memory/memory.h"
 #include "gdt/master.h"
 #include "kernel_virtual_layout.h"
+#include "memory/memory.h"
 #include "paging/mem_segments.h"
 #include "paging/page_alloc.h"
 #include "paging/paging.h"
 #include "vga/out.h"
+#include <stdint.h>
 
 void init_mem()
 {
@@ -23,7 +24,7 @@ void init_mem()
     treeLocation = (const char *)kernelPageAllocTree.Address;
 
     // The kernel stack.
-    unsigned long stack_length = (kernelStack1End.Raw - kernelStack1Start.Raw) >> PAGE_SIZE_EXP; // The number of pages in the kernel stack.
+    uint32_t stack_length = (kernelStack1End.Raw - kernelStack1Start.Raw) >> PAGE_SIZE_EXP; // The number of pages in the kernel stack.
     map_to_free(root, kernelStack1Start, stack_length, 1, 0, 0);
 
     enable_paging(root);

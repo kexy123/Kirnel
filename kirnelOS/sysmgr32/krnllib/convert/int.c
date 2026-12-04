@@ -1,6 +1,7 @@
 #include "int.h"
+#include <stdint.h>
 
-const char *uint_to_str(unsigned long num)
+const char *uint_to_str(uint32_t num)
 {
     static char result[11];
 
@@ -18,10 +19,10 @@ const char *uint_to_str(unsigned long num)
     return (const char *)(result) + i;
 }
 
-const char *uint_to_strx(unsigned long num, unsigned char leadingZeros)
+const char *uint_to_strx(uint32_t num, uint8_t leadingZeros)
 {
     static char result[9];
-    unsigned char leadingZeroSentinel = 8 - leadingZeros;
+    uint8_t leadingZeroSentinel = 8 - leadingZeros;
 
     int i = 8;
     result[i] = '\0';

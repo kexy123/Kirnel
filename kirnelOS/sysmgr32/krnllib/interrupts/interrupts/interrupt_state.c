@@ -1,6 +1,7 @@
-#include "interrupts/structure.h"
 #include "interrupt_state.h"
+#include "interrupts/structure.h"
 #include "utils/portcall.h"
+#include <stdint.h>
 
 /// @brief The interrupt handles.
 InterruptHandle handles[256];
@@ -20,7 +21,7 @@ void service_handle(InterruptCPUState *state)
     }
 }
 
-void install_handle(unsigned char interruptCode, InterruptHandle handle)
+void install_handle(uint8_t interruptCode, InterruptHandle handle)
 {
     handles[interruptCode] = handle;
 }

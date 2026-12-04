@@ -1,9 +1,10 @@
 #pragma once
 
 #include "string.hpp"
+#include <stdint.h>
 
 /// @brief The permissions of using a file.
-typedef enum : unsigned char
+typedef enum : uint8_t
 {
     /// @brief No permissions are given.
     None = 0x00,
@@ -37,7 +38,7 @@ typedef struct
     StringView Extension;
 
     /// @brief The size of the file in bytes.
-    unsigned long FileSize;
+    uint32_t FileSize;
 
     /// @brief The permissions of the usage of the file.
     FileUsagePermissions Permissions;

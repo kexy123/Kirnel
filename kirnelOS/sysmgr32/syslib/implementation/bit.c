@@ -1,6 +1,8 @@
 #include "bit.h"
 
-unsigned long lowest_exp2(unsigned long num)
+#include <stdint.h>
+
+uint32_t lowest_exp2(uint32_t num)
 {
     if (num == 0)
     {
@@ -8,7 +10,7 @@ unsigned long lowest_exp2(unsigned long num)
     }
 
     // Counts leading zeroes then determines the power of two from there.
-    unsigned long power = 31 - __builtin_clz(num);
+    uint32_t power = 31 - __builtin_clz(num);
 
     // Bitwise form to determine if a number is a power of two.
     if ((num & (num - 1)) == 0)
@@ -20,7 +22,7 @@ unsigned long lowest_exp2(unsigned long num)
     return power + 1;
 }
 
-unsigned long highest_exp2(unsigned long num)
+uint32_t highest_exp2(uint32_t num)
 {
     if (num == 0)
     {

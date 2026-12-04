@@ -6,11 +6,12 @@ typedef struct Process Process;
 #include "filesys/master.h"
 #include "memmgr/paging/paging.h"
 #include "thread/master.h"
+#include <stdint.h>
 
 struct __attribute__((packed)) Process
 {
     /// @brief The ID of the process; 0 if invalid.
-    unsigned long ProcessID;
+    uint32_t ProcessID;
 
     /// @brief The physical location of the process's page directory.
     PageDirectory *PageDirectory;

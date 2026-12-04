@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief The segment size type.
 typedef enum
 {
@@ -52,14 +54,14 @@ typedef union
     };
 
     /// @brief The raw bits of the attributes.
-    unsigned char Raw;
+    uint8_t Raw;
 } SegmentAttributes;
 
 /// @brief A segment entry.
 typedef struct __attribute__((packed))
 {
     /// @brief The lower limit bits that determine the end of this segment. Note that it will be scaled if the granularity is set.
-    unsigned short LimitLow;
+    uint16_t LimitLow;
 
     /// @brief The lower base bits that determine the start of this segment.
     unsigned BaseLow : 24;
@@ -83,7 +85,7 @@ typedef struct __attribute__((packed))
     unsigned Granularity : 1;
 
     /// @brief The higher base bits that determine the start of this segment.
-    unsigned char BaseHigh;
+    uint8_t BaseHigh;
 } SegmentEntry;
 
 /// @brief The descriptor table. Can have up to 4096 segment entries.
@@ -93,7 +95,7 @@ typedef SegmentEntry DescriptorTable[16];
 typedef struct __attribute__((packed))
 {
     /// @brief The number of bytes in the descriptor table minus one.
-    unsigned short Length;
+    uint16_t Length;
 
     /// @brief The starting segment entry in the descriptor table. Note that the starting segment must be a null segment.
     DescriptorTable *SegmentStart;
@@ -112,4 +114,4 @@ void check_descriptor();
 /// @param granular The segment's address is in pages instead of bytes.
 /// @param size The segment size type.
 /// @return The segment selector for the given segment.
-unsigned short append_segment(unsigned long base, unsigned long limit, SegmentAttributes attributes, _Bool granular, SegmentSize size);
+uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, _Bool granular, SegmentSize size);

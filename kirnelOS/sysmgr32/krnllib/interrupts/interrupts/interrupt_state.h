@@ -1,22 +1,24 @@
 #pragma once
 
+#include <stdint.h>
+
 /// @brief The stored CPU state upon an interrupt.
 typedef struct __attribute__((packed))
 {
     /// @brief The [second control register](https://en.wikipedia.org/wiki/Control_register#CR2). Is used to store the address of where a page fault occurred if existing.
-    unsigned long CR2;
+    uint32_t CR2;
 
     /// @brief The data segment.
-    unsigned long DS;
+    uint32_t DS;
 
     /// @brief The stored register of the CPU state.
-    unsigned long EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX;
+    uint32_t EDI, ESI, EBP, ESP, EBX, EDX, ECX, EAX;
 
     /// @brief The interrupt code.
-    unsigned long InterruptCode;
+    uint32_t InterruptCode;
 
     /// @brief The error code if given.
-    unsigned long ErrorCode;
+    uint32_t ErrorCode;
 
     // EIP      - the return address.
     // CS       - the code segment selector to return to.
@@ -25,7 +27,7 @@ typedef struct __attribute__((packed))
     // SS       - user stack segment selector if the interrupt came from stack mode.
 
     /// @brief Automatic state given by the CPU upon an interrupt.
-    unsigned long EIP, CS, EFLAGS, USER_ESP, SS;
+    uint32_t EIP, CS, EFLAGS, USER_ESP, SS;
 } InterruptCPUState;
 
 /// @brief An interrupt handle function.
@@ -38,4 +40,4 @@ void service_handle(InterruptCPUState *state);
 /// @brief Installs an interrupt handle at the given interrupt code.
 /// @param interruptCode The location to install the interrupt handle at.
 /// @param handle The interrupt handle.
-void install_handle(unsigned char interruptCode, InterruptHandle handle);
+void install_handle(uint8_t interruptCode, InterruptHandle handle);

@@ -1,7 +1,8 @@
-#include "cluster.h"
 #include "fat.h"
-#include "structure.h"
+#include "cluster.h"
 #include "devices/disk/floppy/fdc_read.h"
+#include "structure.h"
+#include <stdint.h>
 
 NextClusterStatus get_next_cluster(DiskCluster *cluster)
 {
@@ -11,7 +12,7 @@ NextClusterStatus get_next_cluster(DiskCluster *cluster)
         return NEXTCLUSTER_CORRUPTED;
     }
 
-    unsigned char buffer[bpbObject->SectorsPerFAT * bpbObject->BytesPerSector];
+    uint8_t buffer[bpbObject->SectorsPerFAT * bpbObject->BytesPerSector];
     MemFAT fatTable = buffer;
     read_data(DRIVE_NUMBER, FAT1_START_SECT, bpbObject->SectorsPerFAT, (char *)fatTable);
 
@@ -21,7 +22,7 @@ NextClusterStatus get_next_cluster(DiskCluster *cluster)
         //                 |-----------|
         // 00000000 0000 | 0000 00000000
         //          ^ fatTable is here
-        *cluster = (fatTable[0] >> 4) + ((unsigned short)fatTable[1] << 4);
+        *cluster = (fatTable[0] >> 4) + ((uint16_t)fatTable[1] << 4);
     }
     else
     {

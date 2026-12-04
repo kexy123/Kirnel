@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 
 namespace KirnelOS
@@ -15,10 +17,10 @@ namespace KirnelOS
         /// @brief Reads the length of a string by its character pointer up to its first null-terminating byte.
         /// @param string The string whose length to read.
         /// @return The length of the string.
-        static unsigned long LengthOf(const char *string);
+        static uint32_t LengthOf(const char *string);
 
         /// @brief The length of the String.
-        const unsigned long Length;
+        const uint32_t Length;
 
         /// @brief Creates a reference copy of the given String object, but does not duplicate the text data.
         /// @param string The String to copy.
@@ -40,14 +42,14 @@ typedef struct
     const char *String;
 
     /// @brief The length of the string.
-    const unsigned long Length;
+    const uint32_t Length;
 } StringView;
 
 /// @brief Duplicates a string to a free location in the heap.
 /// @param string The string to duplicate.
 /// @param length The length of the string to copy into a heap.
 /// @return A string view pointing to the new string.
-StringView dupe_string(const char *string, unsigned long length);
+StringView dupe_string(const char *string, uint32_t length);
 
 /// @brief Duplicates a null-terminating string to a free location in the heap.
 /// @param string The null-terminating string to duplicate.
@@ -59,7 +61,7 @@ StringView dupe_string_terminating(const char *string);
 /// @param index The index of where to split the string.
 /// @param getRight Get the right hand side of the string; otherwise get the left hand side.
 /// @return The left string (default) gets the characters [0..index), while the right string (when getRight is set) gets the characters [index, length - 1].
-StringView split_string(StringView string, unsigned long index, _Bool getRight);
+StringView split_string(StringView string, uint32_t index, _Bool getRight);
 
 /// @brief Destroys a given string.
 /// @param string The string to destroy.

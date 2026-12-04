@@ -2,6 +2,7 @@
 #include "memmgr/kernel_virtual_layout.h"
 #include "memmgr/paging/paging.h"
 #include "memory/memcopy.h"
+#include <stdint.h>
 
 /// @brief The location of the global descriptor table.
 DescriptorTable *table;
@@ -10,7 +11,7 @@ DescriptorTable *table;
 TableDescriptorRegister *memDescriptor;
 
 /// @brief The number of entries in the current descriptor table.
-unsigned short maxEntries;
+uint16_t maxEntries;
 
 /// @brief Loads the given global descriptor table to the CPU.
 /// @param descriptor The descriptor of the global descriptor table.
@@ -37,10 +38,10 @@ void check_descriptor()
     maxEntries = memDescriptor->Length / sizeof(SegmentEntry) + 1;
 }
 
-unsigned short append_segment(unsigned long base, unsigned long limit, SegmentAttributes attributes, _Bool granular, SegmentSize size)
+uint16_t append_segment(uint32_t base, uint32_t limit, SegmentAttributes attributes, _Bool granular, SegmentSize size)
 {
     (*table)[maxEntries] = (SegmentEntry){
-        .LimitLow = (unsigned short)limit, // Extract low 16 bits of the limit.
+        .LimitLow = (uint16_t)limit, // Extract low 16 bits of the limit.
         .BaseLow = base & 0x00FFFFFF,      // Extract low 24 bits of the base.
         .Attributes = attributes,
         .LimitHigh = (limit >> 16) & 0x000F, // Extract next 4 bits of the limit.

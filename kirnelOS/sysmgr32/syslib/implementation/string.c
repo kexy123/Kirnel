@@ -1,8 +1,9 @@
 #include "string.hpp"
-#include "memory/memory.h"
 #include "memory/memcopy.h"
+#include "memory/memory.h"
+#include <stdint.h>
 
-StringView dupe_string(const char *string, unsigned long length)
+StringView dupe_string(const char *string, uint32_t length)
 {
     char *newString = (char *)allocate_bytes(length);
 
@@ -25,7 +26,7 @@ StringView dupe_string_terminating(const char *string)
     return dupe_string(old, string - old);
 }
 
-StringView split_string(StringView string, unsigned long index, _Bool getRight)
+StringView split_string(StringView string, uint32_t index, _Bool getRight)
 {
     if (getRight)
     {

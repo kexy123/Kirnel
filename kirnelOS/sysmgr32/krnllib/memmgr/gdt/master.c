@@ -1,13 +1,14 @@
 #include "master.h"
 #include "gdt.h"
+#include <stdint.h>
 
 // The segments are binary data structures: https://wiki.osdev.org/Segment_Selector
 
-unsigned short kernelCodeSegment;
-unsigned short kernelDataSegment;
+uint16_t kernelCodeSegment;
+uint16_t kernelDataSegment;
 
-unsigned short userCodeSegment;
-unsigned short userDataSegment;
+uint16_t userCodeSegment;
+uint16_t userDataSegment;
 
 void create_os_gdt()
 {
