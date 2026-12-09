@@ -39,6 +39,8 @@ void make_gates()
 
     create_idt_gate(0x0E, (uint32_t)service14, page_fault_handle, 0x08, (IDTEntryFlags){.Raw = 0b10001110}); // Interrupt 14 (#PF): page fault.
 
+    create_idt_gate(0x21, (uint32_t)irq1, keyboard_handle, 0x08, (IDTEntryFlags){.Raw = 0b10001110}); // IRQ1: keyboard.
+
     create_idt_gate(0x26, (uint32_t)irq6, fdc_interrupt_handle, 0x08, (IDTEntryFlags){.Raw = 0b10001110}); // IRQ6: floppy disk controller.
 
     create_idt_gate(0x80, (uint32_t)service128, syscall_handle, 0x08, (IDTEntryFlags){.Raw = 0b11101110}); // Interrupt 128: user process system call.

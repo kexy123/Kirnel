@@ -47,6 +47,7 @@ service_error 8 ; Double fault.
 
 service_error 14 ; Page fault.
 
+int_req_service 1, 0x21 ; IRQ1; keyboard hardware interrupt.
 int_req_service 6, 0x26 ; IRQ6; floppy disk controller hardware interrupt.
 
 service_noerror 128 ; User program system call.
