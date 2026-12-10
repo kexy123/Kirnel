@@ -5,8 +5,17 @@
 #include "memmgr/paging/paging.h"
 #include "memory/memcopy.h"
 #include "structure.h"
+#include "utils/bitfield.h"
 #include <stdbool.h>
 #include <stdint.h>
+
+BITFIELD(dirEntryReadOnly, 0, 1);
+BITFIELD(dirEntryHidden, 1, 1);
+BITFIELD(dirEntrySystem, 2, 1);
+BITFIELD(dirEntryVolumeID, 3, 1);
+BITFIELD(dirEntryDirectory, 4, 1);
+BITFIELD(dirEntryArchived, 5, 1);
+// The last two bits are reserved and always zero.
 
 /// @brief Compares if two entry names are equal in value.
 /// @param a The first EntryName.

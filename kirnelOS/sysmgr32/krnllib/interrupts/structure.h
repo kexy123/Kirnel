@@ -1,30 +1,21 @@
 #pragma once
 
+#include "utils/bitfield.h"
 #include <stdint.h>
 
 #define INTERRUPT_REQUEST_START (0x20) // The starting interrupt request vector.
 
+/// @brief The gate type.
+BITFIELD_DEFINE(idtEntryFlagsGateType);
+
+/// @brief The CPU privilege level of this interrupt.
+BITFIELD_DEFINE(idtEntryFlagsPrivilegeLevel);
+
+/// @brief The interrupt is present. Must be set in order to be used.
+BITFIELD_DEFINE(idtEntryFlagsPresent);
+
 /// @brief The IDT entry flags.
-typedef union
-{
-    /// @brief The raw bits of the IDT flags.
-    uint8_t Raw;
-
-    struct __attribute__((packed))
-    {
-        /// @brief The gate type.
-        unsigned GateType : 4;
-
-        /// @brief Reserved; always 0.
-        unsigned : 1;
-
-        /// @brief The CPU privilege level of this interrupt.
-        unsigned PrivilegeLevel : 2;
-
-        /// @brief The interrupt is present. Must be set in order to be used.
-        unsigned Present : 1;
-    };
-} IDTEntryFlags;
+typedef uint8_t IDTEntryFlags;
 
 /// @brief Specification of an [interrupt descriptor table entry](https://wiki.osdev.org/Interrupt_Descriptor_Table#Gate_Descriptor).
 typedef struct __attribute__((packed))

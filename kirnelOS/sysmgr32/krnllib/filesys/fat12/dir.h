@@ -1,6 +1,7 @@
 #pragma once
 
 #include "filesys/master.h"
+#include "utils/bitfield.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -23,30 +24,26 @@ typedef union
     char FullName[ENTRY_NAME_BYTES + ENTRY_FILE_EXT_BYTES];
 } EntryName;
 
+/// @brief The entry is read-only.
+BITFIELD_DEFINE(dirEntryReadOnly);
+
+/// @brief The entry is hidden.
+BITFIELD_DEFINE(dirEntryHidden);
+
+/// @brief The entry is a system file.
+BITFIELD_DEFINE(dirEntrySystem);
+
+/// @brief The entry is the volume label.
+BITFIELD_DEFINE(dirEntryVolumeID);
+
+/// @brief The entry is a directory and its contents are other entries.
+BITFIELD_DEFINE(dirEntryDirectory);
+
+/// @brief The entry is archived.
+BITFIELD_DEFINE(dirEntryArchived);
+
 /// @brief The attributes for an entry.
-typedef struct __attribute__((packed))
-{
-    /// @brief The entry is read-only.
-    unsigned ReadOnly : 1;
-
-    /// @brief The entry is hidden.
-    unsigned Hidden : 1;
-
-    /// @brief The entry is a system file.
-    unsigned System : 1;
-
-    /// @brief The entry is the volume label.
-    unsigned VolumeID : 1;
-
-    /// @brief The entry is a directory and its contents are other entries.
-    unsigned Directory : 1;
-
-    /// @brief The entry is archived.
-    unsigned Archived : 1;
-
-    /// @brief Reserved; always zero.
-    unsigned : 2;
-} EntryAttributes;
+typedef uint8_t EntryAttributes;
 
 /// @brief [Data format for a file/folder entry](https://wiki.osdev.org/FAT#Standard_8.3_format) in the FAT12 file system.
 typedef struct __attribute__((packed))
