@@ -1,5 +1,6 @@
 #pragma once
 
+#include "utils/bitfield.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -63,69 +64,44 @@ typedef enum : uint8_t
     PS2R_PRIMARY = 0x64,
 } PS2ControllerRegisters;
 
+/// @brief When set, the output buffer of the PS/2 Controller is full, so its response data should be read.
+BITFIELD_DEFINE(ps2StatusByteOutputBufferFull);
+
+/// @brief When set, the input buffer of the PS/2 Controller is full, so it must be clear before sending more data.
+BITFIELD_DEFINE(ps2StatusByteInputBufferFull);
+
+/// @brief Managed by firmware.
+BITFIELD_DEFINE(ps2StatusByteSystemFlag);
+
+/// @brief When set, the commands set are for the PS/2 Controller; otherwise they're for PS/2 devices.
+BITFIELD_DEFINE(ps2StatusByteControllerOrDevice);
+
+/// @brief When set, a time-out error occurred.
+BITFIELD_DEFINE(ps2StatusByteTimeOutError);
+
+/// @brief When set, a parity error occurred.
+BITFIELD_DEFINE(ps2StatusByteParityError);
+
 /// @brief The flags of the [status register](https://wiki.osdev.org/I8042_PS/2_Controller#Status_Register) of the PS/2 Controller.
-typedef union
-{
-    struct __attribute__((packed))
-    {
-        /// @brief When set, the output buffer of the PS/2 Controller is full, so its response data should be read.
-        unsigned OutputBufferFull : 1;
+typedef uint8_t PS2ControllerStatusByte;
 
-        /// @brief When set, the input buffer of the PS/2 Controller is full, so it must be clear before sending more data.
-        unsigned InputBufferFull : 1;
+/// @brief When set, the first PS/2 port can trigger an interrupt.
+BITFIELD_DEFINE(ps2ConfigFirstPS2PortInterrupt);
 
-        /// @brief Managed by firmware.
-        unsigned SystemFlag : 1;
+/// @brief When set, and the second PS/2 port is supported, then the second PS/2 port can trigger an interrupt.
+BITFIELD_DEFINE(ps2ConfigSecondPS2PortInterrupt);
 
-        /// @brief When set, the commands set are for the PS/2 Controller; otherwise they're for PS/2 devices.
-        unsigned ControllerOrDevice : 1;
+/// @brief When set, the first PS/2 port's clock interface is disabled.
+BITFIELD_DEFINE(ps2ConfigFirstPS2PortClock);
 
-        // Unknown.
-        unsigned : 1;
-        unsigned : 1;
+/// @brief When set, the second PS/2 port's clock interface is disabled.
+BITFIELD_DEFINE(ps2ConfigSecondPS2PortClock);
 
-        /// @brief When set, a time-out error occurred.
-        unsigned TimeOutError : 1;
-
-        /// @brief When set, a parity error occurred.
-        unsigned ParityError : 1;
-    };
-
-    /// @brief The raw bits of the PS/2 Controller status.
-    uint8_t Raw;
-} PS2ControllerStatusByte;
+/// @brief When set, the scan codes from the keyboard from the first PS/2 port get translated.
+BITFIELD_DEFINE(ps2ConfigFirstPS2PortTranslation);
 
 /// @brief The flags of the [PS/2 Controller configuration byte](https://wiki.osdev.org/I8042_PS/2_Controller#PS/2_Controller_Configuration_Byte).
-typedef union
-{
-    struct __attribute__((packed))
-    {
-        /// @brief When set, the first PS/2 port can trigger an interrupt.
-        unsigned FirstPS2PortInterrupt : 1;
-
-        /// @brief When set, and the second PS/2 port is supported, then the second PS/2 port can trigger an interrupt.
-        unsigned SecondPS2PortInterrupt : 1;
-
-        // System flag (should be set) and the other is reserved; always zero.
-        unsigned : 1;
-        unsigned : 1;
-
-        /// @brief When set, the first PS/2 port's clock interface is disabled.
-        unsigned FirstPS2PortClock : 1;
-
-        /// @brief When set, the second PS/2 port's clock interface is disabled.
-        unsigned SecondPS2PortClock : 1;
-
-        /// @brief When set, the scan codes from the keyboard from the first PS/2 port get translated.
-        unsigned FirstPS2PortTranslation : 1;
-
-        // Reserved ; always zero.
-        unsigned : 1;
-    };
-
-    /// @brief The raw bits of the PS/2 Controller configuration byte.
-    uint8_t Raw;
-} PS2ControllerConfiguration;
+typedef uint8_t PS2ControllerConfiguration;
 
 /// @brief The status of the PS/2 Controller. Should be PS2_OK.
 typedef enum

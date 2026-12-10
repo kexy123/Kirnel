@@ -1,8 +1,24 @@
 #include "ps_2.h"
+#include "utils/bitfield.h"
 #include "utils/portcall.h"
-#include "vga/out.h"
 #include <stdbool.h>
 #include <stdint.h>
+
+BITFIELD(ps2StatusByteOutputBufferFull, 0, 1);
+BITFIELD(ps2StatusByteInputBufferFull, 1, 1);
+BITFIELD(ps2StatusByteSystemFlag, 2, 1);
+BITFIELD(ps2StatusByteControllerOrDevice, 3, 1);
+// Two bits here are unspecified.
+BITFIELD(ps2StatusByteTimeOutError, 6, 1);
+BITFIELD(ps2StatusByteParityError, 7, 1);
+
+BITFIELD(ps2ConfigFirstPS2PortInterrupt, 0, 1);
+BITFIELD(ps2ConfigSecondPS2PortInterrupt, 1, 1);
+// The two bits here are system flags. Lower bit is set, and upper bit is reserved and always zero.
+BITFIELD(ps2ConfigFirstPS2PortClock, 4, 1);
+BITFIELD(ps2ConfigSecondPS2PortClock, 5, 1);
+BITFIELD(ps2ConfigFirstPS2PortTranslation, 6, 1);
+// The last bit is reserved and always zero.
 
 /// @brief Determines if the first PS/2 port exists.
 static bool firstPortExists;
@@ -27,7 +43,7 @@ PS2ControllerStatus wait_for_ps2_input_buffer()
         PS2ControllerStatusByte statusByte;
         read_ps2_controller_status(&statusByte);
 
-        if (!statusByte.InputBufferFull)
+        if (!bit_get(statusByte, ps2StatusByteInputBufferFullBitmask))
         {
             return PS2_OK;
         }
@@ -46,10 +62,9 @@ PS2ControllerStatus wait_for_ps2_output_buffer(bool isFromController)
         PS2ControllerStatusByte statusByte;
         read_ps2_controller_status(&statusByte);
 
-        if (statusByte.OutputBufferFull)
+        if (bit_get(statusByte, ps2StatusByteOutputBufferFullBitmask))
         {
-            print(statusByte.ControllerOrDevice);
-            if (statusByte.ControllerOrDevice ^ isFromController)
+            if (bit_get(statusByte, ps2StatusByteControllerOrDeviceBitmask) ^ isFromController)
             {
                 return PS2_INVALID_RESPONDING_DEVICE_ERROR;
             }
@@ -71,7 +86,7 @@ PS2ControllerStatus send_ps2_port_byte(PS2ControllerRegisters port, uint8_t byte
 
 void read_ps2_controller_status(PS2ControllerStatusByte *statusByte)
 {
-    *statusByte = (PS2ControllerStatusByte){.Raw = port_read(PS2R_PRIMARY)};
+    *statusByte = port_read(PS2R_PRIMARY);
 }
 
 PS2ControllerStatus read_ps2_response(bool isFromController, uint8_t *result)
@@ -90,7 +105,7 @@ PS2ControllerStatus flush_ps2_output()
     {
         PS2ControllerStatusByte statusByte;
         read_ps2_controller_status(&statusByte);
-        if (!statusByte.OutputBufferFull)
+        if (!bit_get(statusByte, ps2StatusByteOutputBufferFullBitmask))
         {
             return PS2_OK;
         }
@@ -106,7 +121,7 @@ PS2ControllerStatus get_config_byte()
     PS2_STATUS_CHECK(send_ps2_port_byte(PS2R_PRIMARY, PS2C_READ_CONFIG_BYTE));
 
     PS2ControllerConfiguration current;
-    PS2_STATUS_CHECK(read_ps2_response(true, &current.Raw));
+    PS2_STATUS_CHECK(read_ps2_response(true, &current));
 
     ps2Config = current;
     return PS2_OK;
@@ -117,7 +132,7 @@ PS2ControllerStatus get_config_byte()
 PS2ControllerStatus set_config_byte(PS2ControllerConfiguration config)
 {
     PS2_STATUS_CHECK(send_ps2_port_byte(PS2R_PRIMARY, PS2C_WRITE_CONFIG_BYTE));
-    PS2_STATUS_CHECK(send_ps2_port_byte(PS2R_SECONDARY, config.Raw));
+    PS2_STATUS_CHECK(send_ps2_port_byte(PS2R_SECONDARY, config));
 
     ps2Config = config;
     return PS2_OK;
@@ -152,15 +167,15 @@ PS2ControllerStatus disable_ps2_ports(bool changeConfigOnly, bool keepFirstPort,
     // For the byte, disable interrupts, translations, and enable clock interfaces of the ports.
     if (!keepFirstPort)
     {
-        ps2Config.FirstPS2PortInterrupt = 0;
-        ps2Config.FirstPS2PortClock = 0;
-        ps2Config.FirstPS2PortTranslation = 0;
+        bit_clear(&ps2Config, ps2ConfigFirstPS2PortInterruptBitmask);
+        bit_clear(&ps2Config, ps2ConfigFirstPS2PortClockBitmask);
+        bit_clear(&ps2Config, ps2ConfigFirstPS2PortTranslationBitmask);
     }
 
     if (!keepFirstPort)
     {
-        ps2Config.SecondPS2PortInterrupt = 0;
-        ps2Config.SecondPS2PortClock = 0;
+        bit_clear(&ps2Config, ps2ConfigSecondPS2PortInterruptBitmask);
+        bit_clear(&ps2Config, ps2ConfigSecondPS2PortClockBitmask);
     }
 
     PS2_STATUS_CHECK(set_config_byte(ps2Config));
@@ -224,7 +239,7 @@ PS2ControllerStatus init_ps2_controller()
     // Attempt to enable the second PS/2 port, then disable it if it exists.
     PS2_STATUS_CHECK(send_ps2_port_byte(PS2R_PRIMARY, PS2C_ENABLE_PS2_PORT_2));
     PS2_STATUS_CHECK(get_config_byte());
-    secondPortExists = !ps2Config.SecondPS2PortClock;
+    secondPortExists = !bit_get(ps2Config, ps2ConfigSecondPS2PortClockBitmask);
     if (secondPortExists)
     {
         PS2_STATUS_CHECK(disable_ps2_ports(false, true, false));
@@ -260,8 +275,8 @@ PS2ControllerStatus init_ps2_controller()
     }
 
     PS2_STATUS_CHECK(get_config_byte());
-    ps2Config.FirstPS2PortInterrupt = firstPortExists;
-    ps2Config.SecondPS2PortInterrupt = secondPortExists;
+    bit_set(&ps2Config, firstPortExists, ps2ConfigFirstPS2PortInterruptBitmask);
+    bit_set(&ps2Config, secondPortExists, ps2ConfigSecondPS2PortInterruptBitmask);
     PS2_STATUS_CHECK(set_config_byte(ps2Config));
 
     // Reset the devices.
