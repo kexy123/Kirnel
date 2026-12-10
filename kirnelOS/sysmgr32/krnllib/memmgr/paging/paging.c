@@ -6,6 +6,29 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+BITFIELD(ptePresent, 0, 1);
+BITFIELD(pteReadOrWrite, 1, 1);
+BITFIELD(pteUserOrSuper, 2, 1);
+BITFIELD(ptePageWriteThrough, 3, 1);
+BITFIELD(ptePageCacheDisable, 4, 1);
+BITFIELD(pteAccessed, 5, 1);
+BITFIELD(pteDirty, 6, 1);
+BITFIELD(ptePageAttributeTableSupported, 7, 1);
+BITFIELD(pteGlobal, 8, 1);
+BITFIELD(pteAvailable, 9, 3);
+BITFIELD(ptePage, 12, 20);
+
+BITFIELD(pdePresent, 0, 1);
+BITFIELD(pdeReadOrWrite, 1, 1);
+BITFIELD(pdeUserOrSuper, 2, 1);
+BITFIELD(pdePageWriteThrough, 3, 1);
+BITFIELD(pdePageCacheDisable, 4, 1);
+BITFIELD(pdeAccessed, 5, 1);
+BITFIELD(pdeDirty, 6, 1);
+BITFIELD(pdePageSize, 7, 1);
+BITFIELD(pdeAvailable, 8, 4);
+BITFIELD(pdePage, 12, 20);
+
 BITFIELD(addressOffset, 0, 12);
 BITFIELD(addressPage, 12, 10);
 BITFIELD(addressDirectory, 22, 10);
@@ -60,12 +83,14 @@ void load(void *physicalPage)
     }
 
     PageTable *dir = &VIRT_MEMOP_BUFFER->selfTable;
-    (*dir)[cpuBufferIndex + 2] = (PageTableEntry){
-        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = 1,
-        .UserOrSuper = 0,
-    };
+
+    // Set the entry.
+    PageTableEntry *ptEntry = &(*dir)[cpuBufferIndex + 2];
+    *ptEntry = 0;
+    bit_set(ptEntry, (uint32_t)physicalPage >> PAGE_SIZE_EXP, ptePageBitmask);
+    bit_set(ptEntry, 1, ptePresentBitmask);
+    bit_set(ptEntry, 1, pteReadOrWriteBitmask);
+    bit_set(ptEntry, 0, pteUserOrSuperBitmask);
 
     invalidate_page((void *)cpuBuffer);
 }
@@ -81,32 +106,34 @@ void bootstrap(PageDirectory *directory)
     uint32_t _;
     PageTable *virtMemOpTable = allocate_strict(1, &_);
 
-    (*dirLocation)[1023] = (PageDirectoryEntry){
-        .Page = (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = 1,
-        .UserOrSuper = 0,
-    };
+    // Set the entry.
+    PageDirectoryEntry *pdEntry = &(*dirLocation)[1023];
+    *pdEntry = 0;
+    bit_set(pdEntry, (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP, pdePageBitmask);
+    bit_set(pdEntry, 1, pdePresentBitmask);
+    bit_set(pdEntry, 1, pdeReadOrWriteBitmask);
+    bit_set(pdEntry, 0, pdeUserOrSuperBitmask);
 
     // Bootstrap the page directory and page table into itself.
     load(virtMemOpTable);
     PageTable *memOpLocation = (PageTable *)cpuBuffer;
+    PageTableEntry *ptEntry;
 
     // Page directory.
-    (*memOpLocation)[0] = (PageTableEntry){
-        .Page = (uint32_t)directory >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = 1,
-        .UserOrSuper = 0,
-    };
+    ptEntry = &(*memOpLocation)[0];
+    *ptEntry = 0;
+    bit_set(ptEntry, (uint32_t)directory >> PAGE_SIZE_EXP, ptePageBitmask);
+    bit_set(ptEntry, 1, ptePresentBitmask);
+    bit_set(ptEntry, 1, pteReadOrWriteBitmask);
+    bit_set(ptEntry, 0, pteUserOrSuperBitmask);
 
     // Page table of index 1023.
-    (*memOpLocation)[1] = (PageTableEntry){
-        .Page = (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = 1,
-        .UserOrSuper = 0,
-    };
+    ptEntry = &(*memOpLocation)[1];
+    *ptEntry = 0;
+    bit_set(ptEntry, (uint32_t)virtMemOpTable >> PAGE_SIZE_EXP, ptePageBitmask);
+    bit_set(ptEntry, 1, ptePresentBitmask);
+    bit_set(ptEntry, 1, pteReadOrWriteBitmask);
+    bit_set(ptEntry, 0, pteUserOrSuperBitmask);
 }
 
 /// @brief Gets the physical page-aligned address of the given page from the loaded page table.
@@ -116,12 +143,12 @@ void *get_page(uint32_t index)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTableEntry entry = (*(PageTable *)cpuBuffer)[index];
-    if (!entry.Present)
+    if (!bit_get(entry, ptePresentBitmask))
     {
         return (void *)KERNEL_NULL_PTR;
     }
 
-    return (void *)(entry.Page << PAGE_SIZE_EXP);
+    return (void *)(bit_get(entry, ptePageBitmask) << PAGE_SIZE_EXP);
 }
 
 /// @brief Gets the physical page-aligned address of the given page table from the loaded page directory.
@@ -130,13 +157,13 @@ void *get_page(uint32_t index)
 void *get_page_table(uint32_t index)
 {
     // Note: this assumes that the necessary page directory is loaded into the correct CPU buffer; otherwise it is undefined behavior.
-    PageDirectoryEntry entry = (*(PageDirectory *)cpuBuffer)[index];
-    if (!entry.Present)
+    PageDirectoryEntry ptEntry = (*(PageDirectory *)cpuBuffer)[index];
+    if (!bit_get(ptEntry, pdePresentBitmask))
     {
         return (void *)KERNEL_NULL_PTR;
     }
 
-    return (void *)(entry.Page << PAGE_SIZE_EXP);
+    return (void *)(bit_get(ptEntry, pdePageBitmask) << PAGE_SIZE_EXP);
 }
 
 /// @brief Maps a page by the index to a physicalPage.
@@ -151,13 +178,14 @@ Page *map_page(uint32_t index, void *physicalPage, bool canWrite, bool userAcces
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTable *table = (PageTable *)cpuBuffer;
 
-    (*table)[index] = (PageTableEntry){
-        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = canWrite,
-        .UserOrSuper = userAccessible,
-        .Global = global,
-    };
+    // Set entry.
+    PageTableEntry *ptEntry = &(*table)[index];
+    *ptEntry = 0;
+    bit_set(ptEntry, (uint32_t)physicalPage >> PAGE_SIZE_EXP, ptePageBitmask);
+    bit_set(ptEntry, 1, ptePresentBitmask);
+    bit_set(ptEntry, canWrite, pteReadOrWriteBitmask);
+    bit_set(ptEntry, userAccessible, pteUserOrSuperBitmask);
+    bit_set(ptEntry, global, pteGlobalBitmask);
 
     return (Page *)physicalPage;
 }
@@ -179,12 +207,13 @@ PageTable *map_page_table(uint32_t index, void *physicalPage, bool canWrite, boo
     // Note: this assumes that the necessary page directory is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageDirectory *directory = (PageDirectory *)cpuBuffer;
 
-    (*directory)[index] = (PageDirectoryEntry){
-        .Page = (uint32_t)physicalPage >> PAGE_SIZE_EXP,
-        .Present = 1,
-        .ReadOrWrite = canWrite,
-        .UserOrSuper = userAccessible,
-    };
+    // Set the entry.
+    PageDirectoryEntry *pdEntry = &(*directory)[index];
+    *pdEntry = 0;
+    bit_set(pdEntry, (uint32_t)physicalPage >> PAGE_SIZE_EXP, pdePageBitmask);
+    bit_set(pdEntry, 1, pdePresentBitmask);
+    bit_set(pdEntry, canWrite, pdeReadOrWriteBitmask);
+    bit_set(pdEntry, userAccessible, pdeUserOrSuperBitmask);
 
     return (PageTable *)physicalPage;
 }
@@ -196,14 +225,14 @@ void unmap_page(uint32_t index, PageFreeType type)
 {
     // Note: this assumes that the necessary page table is loaded into the correct CPU buffer; otherwise it is undefined behavior.
     PageTable *table = (PageTable *)cpuBuffer;
-    PageTableEntry *entry = &(*table)[index];
+    PageTableEntry *ptEntry = &(*table)[index];
 
-    if (type & FreePages && entry->Present)
+    if (type & FreePages && bit_get(*ptEntry, ptePresentBitmask))
     {
-        deallocate(1, (void *)(entry->Page << PAGE_SIZE_EXP));
+        deallocate(1, (void *)(bit_get(*ptEntry, ptePageBitmask) << PAGE_SIZE_EXP));
     }
 
-    entry->Present = 0;
+    bit_clear(ptEntry, ptePresentBitmask);
 }
 
 /// @brief Unmaps a page table from a given index.
@@ -215,12 +244,12 @@ void unmap_page_table(uint32_t index, PageFreeType type)
     PageDirectory *table = (PageDirectory *)cpuBuffer;
     PageDirectoryEntry *entry = &(*table)[index];
 
-    if (type & FreePageTables && entry->Present)
+    if (type & FreePageTables && bit_get(*entry, pdePresentBitmask))
     {
-        deallocate(1, (void *)(entry->Page << PAGE_SIZE_EXP));
+        deallocate(1, (void *)(bit_get(*entry, pdePageBitmask) << PAGE_SIZE_EXP));
     }
 
-    entry->Present = 0;
+    bit_clear(entry, pdePresentBitmask);
 }
 
 void *virt_to_phys(PageDirectory *directory, Address virtualAddress)
@@ -248,7 +277,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
         if (updatePageTable)
         {
             uint32_t vpsDirectory = bit_get(virtualPageStart.Raw, addressDirectoryBitmask);
-            
+
             // Go to the next page table.
             load(directory);
             PageTable *pageTable = get_page_table(vpsDirectory);
