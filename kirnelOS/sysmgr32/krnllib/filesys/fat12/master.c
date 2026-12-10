@@ -1,5 +1,6 @@
 #include "filesys/master.h"
 #include "cluster.h"
+#include "dir.h"
 #include "master.h"
 #include "memory/memory.h"
 #include "string.hpp"
@@ -18,9 +19,9 @@ FileInfo fat12_open_file(FilePath path, FileUsagePermissions permissions)
         };
     }
 
-    StringView fullName = dupe_string(entry->Name.FullName, 11);
-    StringView fileName = split_string(fullName, 8, 0);
-    StringView fileExtension = split_string(fullName, 8, 1);
+    StringView fullName = dupe_string(entry->Name.FullName, ENTRY_NAME_BYTES + ENTRY_FILE_EXT_BYTES);
+    StringView fileName = split_string(fullName, ENTRY_NAME_BYTES, 0);
+    StringView fileExtension = split_string(fullName, ENTRY_NAME_BYTES, 1);
 
     return (FileInfo){
         .Success = 1,
