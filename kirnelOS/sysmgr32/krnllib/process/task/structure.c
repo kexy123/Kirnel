@@ -13,7 +13,7 @@ TSSObject create_tss()
         .SS0 = kernelDataSegment,
     };
 
-    uint32_t segmentSelector = append_segment((uint32_t)location, sizeof(TaskStateSegment) - 1, (SegmentAttributes){.Raw = 0b10001001}, 0, 0);
+    uint32_t segmentSelector = append_segment((uint32_t)location, sizeof(TaskStateSegment) - 1, 0b10001001, 0, 0);
     return (TSSObject){
         .Selector = segmentSelector,
         .TSS = location,
