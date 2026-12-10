@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 /// @brief Specification of the [task state segment](https://wiki.osdev.org/Task_State_Segment#Protected_Mode).
+// TODO: Add documentation.
 typedef struct __attribute__((packed))
 {
     uint32_t PreviousTaskSegmentSelector;
@@ -37,8 +38,8 @@ typedef struct __attribute__((packed))
     uint32_t ES, CS, SS, DS, FS, GS;
     uint32_t LDTR;
 
-    unsigned DebugTrap : 1;
-    unsigned : 15;
+    /// @brief Must only set or clear its lowest bit, as it is a flag.
+    uint16_t DebugTrap;
     uint16_t IOBitmapOffset;
 
     uint32_t SSP;

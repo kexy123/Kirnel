@@ -4,58 +4,46 @@
 typedef struct Thread Thread;
 
 #include "process/master.h"
+#include "utils/bitfield.h"
 #include <stdint.h>
 
+BITFIELD_DEFINE(eflagsCarry);
+
+BITFIELD_DEFINE(eflagsParity);
+
+BITFIELD_DEFINE(eflagsZero);
+
+BITFIELD_DEFINE(eflagsSign);
+
+BITFIELD_DEFINE(eflagsTrap);
+
+BITFIELD_DEFINE(eflagsInterruptEnabled);
+
+BITFIELD_DEFINE(eflagsDirection);
+
+BITFIELD_DEFINE(eflagsOverflow);
+
+BITFIELD_DEFINE(eflagsPrivilegeLevel);
+
+BITFIELD_DEFINE(eflagsNestedTask);
+
+BITFIELD_DEFINE(eflagsResume);
+
+BITFIELD_DEFINE(eflagsVirtual8086ModeFlag);
+
+BITFIELD_DEFINE(eflagsAlignmentCheck);
+
+BITFIELD_DEFINE(eflagsVirtualInterrupt);
+
+BITFIELD_DEFINE(eflagsVirtualInterruptPending);
+
+BITFIELD_DEFINE(eflagsCanUseCPUIDInstruction);
+
 /// @brief The [EFLAGS](https://wiki.osdev.org/CPU_Registers_x86#EFLAGS_Register).
-typedef struct __attribute__((packed))
-{
-    unsigned CarryFlag : 1;
-
-    unsigned : 1;
-
-    unsigned ParityFlag : 1;
-
-    unsigned : 1;
-
-    unsigned ZeroFlag : 1;
-
-    unsigned : 1;
-
-    unsigned SignFlag : 1;
-
-    unsigned : 1;
-
-    unsigned Trap : 1;
-
-    unsigned InterruptEnabledFlag : 1;
-
-    unsigned DirectionFlag : 1;
-
-    unsigned OverflowFlag : 1;
-
-    unsigned PrivilegeLevel : 2;
-
-    unsigned NestedTaskFlag : 1;
-
-    unsigned : 1;
-
-    unsigned ResumeFlag : 1;
-
-    unsigned Virtual8086ModeFlag : 1;
-
-    unsigned AlignmentCheck : 1;
-
-    unsigned VirtualInterruptFlag : 1;
-
-    unsigned VirtualInterruptPending : 1;
-
-    unsigned CanUseCPUIDInstruction : 1;
-
-    unsigned : 10;
-} EFlags;
+typedef uint32_t EFlags;
 
 /// @brief All the necessary registers to store a CPU context.
-typedef struct
+typedef struct __attribute__((packed))
 {
     // Move these manually.
 
