@@ -2,8 +2,13 @@
 #include "memmgr/kernel_virtual_layout.h"
 #include "memory/memcopy.h"
 #include "page_alloc.h"
+#include "utils/bitfield.h"
 #include <stdbool.h>
 #include <stdint.h>
+
+BITFIELD(addressOffset, 0, 12);
+BITFIELD(addressPage, 12, 10);
+BITFIELD(addressDirectory, 22, 10);
 
 /// @brief The structure of the virtual memory operations buffer page table.
 typedef struct
@@ -223,33 +228,35 @@ void *virt_to_phys(PageDirectory *directory, Address virtualAddress)
     load(directory);
 
     // Get the address of the page table.
-    PageTable *table = (PageTable *)get_page_table(virtualAddress.Directory);
+    PageTable *table = (PageTable *)get_page_table(bit_get(virtualAddress.Raw, addressDirectoryBitmask));
     load(table);
 
     // Get the address of the page.
-    Page *page = (Page *)get_page(virtualAddress.Page);
-    return (void *)((char *)page + virtualAddress.Offset);
+    Page *page = (Page *)get_page(bit_get(virtualAddress.Raw, addressPageBitmask));
+    return (void *)((char *)page + bit_get(virtualAddress.Raw, addressOffsetBitmask));
 }
 
 void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global)
 {
-    Address physical = (Address){.Address = physicalPageStart};
-    physical.Offset = 0;
-    virtualPageStart.Offset = 0;
+    Address physical = {.Address = physicalPageStart};
+    bit_clear(&physical.Raw, addressOffsetBitmask);
+    bit_clear(&virtualPageStart.Raw, addressOffsetBitmask);
 
     bool updatePageTable = true;
     while (numPages > 0)
     {
         if (updatePageTable)
         {
+            uint32_t vpsDirectory = bit_get(virtualPageStart.Raw, addressDirectoryBitmask);
+            
             // Go to the next page table.
             load(directory);
-            PageTable *pageTable = get_page_table(virtualPageStart.Directory);
+            PageTable *pageTable = get_page_table(vpsDirectory);
 
             if (pageTable == (PageTable *)KERNEL_NULL_PTR)
             {
                 // Create a new page table.
-                pageTable = map_page_table(virtualPageStart.Directory, (void *)KERNEL_NULL_PTR, canWrite, userAccessible);
+                pageTable = map_page_table(vpsDirectory, (void *)KERNEL_NULL_PTR, canWrite, userAccessible);
                 load(pageTable);
                 zero_fill((void *)cpuBuffer, sizeof(PageTable));
             }
@@ -262,7 +269,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
         }
 
         // Map the page.
-        map_page(virtualPageStart.Page, physical.Address, canWrite, userAccessible, global);
+        map_page(bit_get(virtualPageStart.Raw, addressPageBitmask), physical.Address, canWrite, userAccessible, global);
         if (directory == selfMemorySpace)
         {
             invalidate_page(virtualPageStart.Address);
@@ -271,7 +278,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
         virtualPageStart.Raw += PAGE_SIZE;
         physical.Raw += PAGE_SIZE;
         numPages--;
-        if (virtualPageStart.Page == 0)
+        if (bit_get(virtualPageStart.Raw, addressPageBitmask) == 0)
         {
             updatePageTable = true;
         }
@@ -280,7 +287,7 @@ void map(PageDirectory *directory, Address virtualPageStart, void *physicalPageS
 
 void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, bool canWrite, bool userAccessible, bool global)
 {
-    virtualPageStart.Offset = 0;
+    bit_clear(&virtualPageStart.Raw, addressOffsetBitmask);
 
     while (numPages > 0)
     {
@@ -296,23 +303,26 @@ void map_to_free(PageDirectory *directory, Address virtualPageStart, uint32_t nu
 
 void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages, PageFreeType type)
 {
-    virtualPageStart.Offset = 0;
+    bit_clear(&virtualPageStart.Raw, addressOffsetBitmask);
 
-    bool updatePageTable = true, canUnmapPageTable = virtualPageStart.Page == 0;
+    bool updatePageTable = true, canUnmapPageTable = bit_get(virtualPageStart.Raw, addressPageBitmask) == 0;
     while (numPages > 0)
     {
         if (updatePageTable)
         {
+            uint32_t vpsDirectory = bit_get(virtualPageStart.Raw, addressDirectoryBitmask);
+
             // Go to the next page table.
             load(directory);
 
-            PageTable *pageTable = get_page_table(virtualPageStart.Directory);
+            PageTable *pageTable = get_page_table(vpsDirectory);
             if (pageTable == (PageTable *)KERNEL_NULL_PTR)
             {
                 if (numPages > NUM_ENTRIES)
                 {
                     numPages -= NUM_ENTRIES;
-                    virtualPageStart.Directory++;
+                    vpsDirectory++;
+                    bit_set(&virtualPageStart.Raw, vpsDirectory, addressDirectoryBitmask);
                     continue;
                 }
                 return;
@@ -322,7 +332,7 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
             {
                 // TODO: Invalidate all pages in the page table.
                 // Unmap page table.
-                unmap_page_table(virtualPageStart.Directory, type);
+                unmap_page_table(vpsDirectory, type);
             }
 
             load(pageTable);
@@ -330,7 +340,7 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
         }
 
         // Unmap page.
-        unmap_page(virtualPageStart.Page, type);
+        unmap_page(bit_get(virtualPageStart.Raw, addressPageBitmask), type);
         if (directory == selfMemorySpace)
         {
             invalidate_page(virtualPageStart.Address);
@@ -338,7 +348,7 @@ void unmap(PageDirectory *directory, Address virtualPageStart, uint32_t numPages
 
         virtualPageStart.Raw += PAGE_SIZE;
         numPages--;
-        if (virtualPageStart.Page == 0)
+        if (bit_get(virtualPageStart.Raw, addressPageBitmask) == 0)
         {
             updatePageTable = true;
             canUnmapPageTable = true;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "page_alloc.h"
+#include "utils/bitfield.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -90,21 +91,18 @@ typedef enum
     FreePageTables = 0x02
 } PageFreeType;
 
+/// @brief The byte offset in the page for an Address.
+BITFIELD_DEFINE(addressOffset);
+
+/// @brief The page index for an Address.
+BITFIELD_DEFINE(addressPage);
+
+/// @brief The directory index for an Address.
+BITFIELD_DEFINE(addressDirectory);
+
 /// @brief The structure of a virtual address.
 typedef union
 {
-    struct __attribute__((packed))
-    {
-        /// @brief The byte offset in the page.
-        unsigned Offset : 12;
-
-        /// @brief The page index.
-        unsigned Page : 10;
-
-        /// @brief The directory index.
-        unsigned Directory : 10;
-    };
-
     /// @brief The location pointer.
     void *Address;
 
