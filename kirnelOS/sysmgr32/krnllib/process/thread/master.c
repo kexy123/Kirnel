@@ -48,7 +48,7 @@ Thread *create_thread(Process *parentProcess, void *atInstruction, void *stack)
         .EIP = atInstruction,
     };
 
-    bit_set((uintptr_t)&thread->Context.EFLAGS, 1, eflagsInterruptEnabledBitmask);
+    bit_set(&thread->Context.EFLAGS, 1, eflagsInterruptEnabledBitmask);
 
     return thread;
 }

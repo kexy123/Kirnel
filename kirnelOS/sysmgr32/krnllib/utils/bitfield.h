@@ -19,13 +19,18 @@ typedef const struct __attribute__((packed))
 } BitFieldConfiguration;
 
 /// @brief Gets the value of the assigned bit field of the reference.
-/// @param reference The location to modify.
+/// @param source The source to read from.
 /// @param config The bit field configuration to use.
-/// @return The value of the reference.
-uint32_t bit_get(uintptr_t reference, BitFieldConfiguration config);
+/// @return The value of the source.
+uint32_t bit_get(uint32_t source, BitFieldConfiguration config);
 
 /// @brief Copies the lower bits of the source to the assigned bit field of the reference.
 /// @param reference The location to modify.
 /// @param source The source to copy from. If larger than the bit field configuration, only the lower bits are copied.
 /// @param config The bit field configuration to use.
-void bit_set(uintptr_t reference, uint32_t source, BitFieldConfiguration config);
+void bit_set(void *reference, uint32_t source, BitFieldConfiguration config);
+
+/// @brief Clears the bits from the assigned bit field of the reference.
+/// @param reference The location to modify.
+/// @param config The bit field configuration to use.
+void bit_clear(void *reference, BitFieldConfiguration config);
