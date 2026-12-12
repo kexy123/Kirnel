@@ -1,6 +1,6 @@
 #pragma once
 
-#include "devices/ps_2/ps_2.h"
+#include "devices/ports/ps_2/ps_2.h"
 #include <stdint.h>
 
 /// @brief The [commands](https://wiki.osdev.org/PS/2_Keyboard#Commands) of the PS/2 keyboard.

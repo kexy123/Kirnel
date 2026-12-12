@@ -150,6 +150,12 @@ void read_ps2_controller_status(PS2ControllerStatusByte *statusByte);
 /// @return The PS/2 Controller status.
 PS2ControllerStatus read_ps2_response(bool isFromController, uint8_t *result);
 
+/// @brief Empties the PS/2 output buffer onto a given buffer or up to a certain number of bytes.
+/// @param buffer The buffer to load the output onto.
+/// @param max The maximum number of bytes to offload. Note that it doesn't reflect how many bytes it must retrieve.
+/// @return The number of bytes that were offloaded.
+uint32_t offload_ps2_output(uint8_t *buffer, uint32_t max);
+
 /// @brief Initializes the PS/2 Controller.
 /// @return The PS/2 Controller status.
 PS2ControllerStatus init_ps2_controller();

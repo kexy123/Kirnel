@@ -1,5 +1,6 @@
-#include "keyboard.h"
-#include "devices/ps_2/ps_2.h"
+#include "ps2_keyboard.h"
+#include "devices/ports/ps_2/ps_2.h"
+#include <stdint.h>
 
 PS2ControllerStatus send_with_acknowledgement(PS2ControllerRegisters port, uint8_t byte)
 {

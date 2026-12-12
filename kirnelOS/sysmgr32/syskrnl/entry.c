@@ -1,5 +1,5 @@
-#include "devices/ps_2/keyboard/keyboard.h"
-#include "devices/ps_2/ps_2.h"
+#include "devices/keyboard/ps2_keyboard.h"
+#include "devices/ports/ps_2/ps_2.h"
 #include "filesys/master.h"
 #include "interrupts/master.h"
 #include "memmgr/master.h"

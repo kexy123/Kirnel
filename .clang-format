@@ -7,9 +7,12 @@ AllowShortFunctionsOnASingleLine: Empty
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 
+FixNamespaceComments: false
+NamespaceIndentation: All
 IndentWidth: 4
 TabWidth: 4
 UseTab: Never
+AccessModifierOffset: -4
 
 CommentPragmas: '^/\*\*'
 

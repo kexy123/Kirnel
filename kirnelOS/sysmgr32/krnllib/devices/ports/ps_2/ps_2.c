@@ -114,6 +114,24 @@ PS2ControllerStatus flush_ps2_output()
     }
 }
 
+uint32_t offload_ps2_output(uint8_t *buffer, uint32_t max)
+{
+    for (uint32_t i = 0; i < max; i++)
+    {
+        PS2ControllerStatusByte statusByte;
+        read_ps2_controller_status(&statusByte);
+        if (!bit_get(statusByte, ps2StatusByteOutputBufferFullBitmask))
+        {
+            return i;
+        }
+
+        *buffer = port_read(PS2R_SECONDARY);
+        buffer++;
+    }
+
+    return max;
+}
+
 /// @brief Gets the current PS/2 Controller configuration byte and puts it in the ps2Config variable.
 /// @return The PS/2 Controller status.
 PS2ControllerStatus get_config_byte()
