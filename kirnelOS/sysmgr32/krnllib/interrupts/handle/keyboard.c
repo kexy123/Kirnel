@@ -1,7 +1,7 @@
 #include "keyboard.h"
-#include "vga/out.h"
+#include "devices/keyboard/ps2_keyboard.h"
 
 void keyboard_handle(InterruptCPUState *state)
 {
-    print_s("PRESS!");
+    KeyCode keycode = read_sent_keycode();
 }
