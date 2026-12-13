@@ -1,8 +1,9 @@
 #pragma once
 
-#include <stdint.h>
-
 #ifdef __cplusplus
+
+#include "size.hpp"
+#include <stdint.h>
 
 namespace KirnelOS
 {
@@ -17,10 +18,10 @@ namespace KirnelOS
         /// @brief Reads the length of a string by its character pointer up to its first null-terminating byte.
         /// @param string The string whose length to read.
         /// @return The length of the string.
-        static uint32_t LengthOf(const char *string);
+        static SizeType LengthOf(const char *string);
 
         /// @brief The length of the String.
-        const uint32_t Length;
+        const SizeType Length;
 
         /// @brief Creates a reference copy of the given String object, but does not duplicate the text data.
         /// @param string The String to copy.
@@ -31,11 +32,21 @@ namespace KirnelOS
         /// @param string The character pointer whose string to create.
         String(const char *string);
     };
+
+    /// @brief A class that implements an ability to convert it to a formatted String.
+    class IFormattable
+    {
+    public:
+        /// @brief Converts the instance as a string.
+        /// @return The created String object.
+        virtual String ToString() = 0;
+    };
 }
 
 #else
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /// @brief The string.
 typedef struct
