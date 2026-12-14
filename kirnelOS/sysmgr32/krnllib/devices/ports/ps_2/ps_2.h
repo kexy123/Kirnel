@@ -113,6 +113,9 @@ typedef enum
 
     /// @brief A PS/2 device request was exhausted.
     PS2_DEVICE_REQUEST_EXHAUSTED_ERROR,
+    
+    /// @brief A PS/2 device request errored.
+    PS2_DEVICE_REQUEST_ERROR,
 
     /// @brief The PS/2 Controller failed its self-test.
     PS2_SELF_TEST_ERROR,

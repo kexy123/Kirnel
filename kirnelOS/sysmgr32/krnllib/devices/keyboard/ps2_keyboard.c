@@ -1,12 +1,15 @@
 #include "ps2_keyboard.h"
 #include "devices/ports/ps_2/ps_2.h"
+#include "interrupts/handle/keyboard.h"
 #include "keycodes.h"
+#include "utils/bitfield.h"
+#include "utils/flow.h"
 #include <stdint.h>
 
-/// @brief The assorted keys of the PS/2 keybaord for scan code set 2.
+/// @brief The assorted keys of the PS/2 keyboard for scan code set 2.
 static const uint16_t ps2_scan_code_set_2[256] = {
     // clang-format off
-    // Basic keys (136 elements)
+    // Basic keys (136 elements).
     0,                      KEY_F9,                 0,                  KEY_F5,                     KEY_F3,                     KEY_F1,                 KEY_F2,             KEY_F12,
     0,                      KEY_F10,                KEY_F8,             KEY_F6,                     KEY_F4,                     KEY_TAB,                KEY_GRAVE_ACCENT,   0,
     0,                      KEY_LEFT_ALT,           KEY_LEFT_SHIFT,     0,                          KEY_LEFT_CONTROL,           KEY_Q,                  KEY_ONE,            0,
@@ -21,7 +24,7 @@ static const uint16_t ps2_scan_code_set_2[256] = {
     KEY_CAPS_LOCK,          KEY_RIGHT_SHIFT,        KEY_ENTER,          KEY_RIGHT_SQUARE_BRACKET,   0,                          KEY_BACKSLASH,          0,                  0,
     0,                      0,                      0,                  0,                          0,                          0,                      KEY_BACKSPACE,      0,
     0,                      KEY_KEYPAD_ONE,         0,                  KEY_KEYPAD_FOUR,            KEY_KEYPAD_SEVEN,           0,                      0,                  0,
-    KEY_KEYPAD_ZERO,        KEY_KEYPAD_PERIOD,      KEY_KEYPAD_TWO,     KEY_KEYPAD_FIVE,            KEY_KEYPAD_SIX,             KEY_KEYPAD_EIGHT,       KEY_ESCAPE,         KEY_NUMBERLOCK,
+    KEY_KEYPAD_ZERO,        KEY_KEYPAD_PERIOD,      KEY_KEYPAD_TWO,     KEY_KEYPAD_FIVE,            KEY_KEYPAD_SIX,             KEY_KEYPAD_EIGHT,       KEY_ESCAPE,         KEY_NUMBER_LOCK,
     KEY_F11,                KEY_KEYPAD_PLUS,        KEY_KEYPAD_THREE,   KEY_KEYPAD_MINUS,           KEY_KEYPAD_MULTIPLY,        KEY_KEYPAD_NINE,        KEY_SCROLL_LOCK,    0,
     0,                      0,                      0,                  KEY_F7,                     0,                          0,                      0,                  0,
 
@@ -46,20 +49,49 @@ static const uint16_t ps2_scan_code_set_2[256] = {
     // clang-format on
 };
 
-/// @brief Attempts to send data to the keyboard port and waits until the device acknowledged it. If requires a resend, tries it again until it exhausts.
-/// @param port The port to send the byteto.
-/// @param byte The byte to send.
+/// @brief The current state of the keyboard for KeyCode structs.
+static KeyCodeState state = 0;
+
+/// @brief Attempts to send data to the keyboard port and waits for each byte until the device acknowledged it. If requires a resend, tries the last rejected byte again until it exhausts.
+/// @param port The port to send the bytes to.
+/// @param byte The array of bytes to send.
+/// @param numBytes The number of bytes to send.
 /// @return The PS/2 Controller status.
-PS2ControllerStatus send_with_acknowledgement(PS2ControllerRegisters port, uint8_t byte)
+PS2ControllerStatus send_with_acknowledgement(PS2ControllerRegisters port, uint8_t *bytes, uint8_t numBytes)
 {
-    for (unsigned long i = 0; i < 100000; i++)
+    uint8_t count = 0;
+    bool resend = true;
+    // Allow only up to numBytes + 5 tries.
+    for (unsigned long i = 0; i < numBytes + 5; i++)
     {
-        uint8_t pass;
-        PS2_STATUS_CHECK(send_ps2_port_byte(port, byte));
-        PS2_STATUS_CHECK(read_ps2_response(true, &pass));
-        if (pass == 0xFA)
+        if (resend)
         {
-            return PS2_OK;
+            resend = false;
+            keyboard_ps2_output = PS2KEYO_NONE;
+            PS2_STATUS_CHECK(send_ps2_port_byte(port, *bytes));
+        }
+
+        switch (keyboard_ps2_output)
+        {
+        case PS2KEYO_ACKNOWLEDGED:
+            bytes++;
+            count++;
+            if (count >= numBytes)
+            {
+                return PS2_OK;
+            }
+
+            resend = true;
+            break;
+        case PS2KEYO_RESEND:
+            resend = true;
+            break;
+        case PS2KEYO_NONE:
+        case PS2KEYO_KEYCODE:
+            halt();
+            break;
+        default:
+            return PS2_DEVICE_REQUEST_ERROR;
         }
     }
 
@@ -68,7 +100,8 @@ PS2ControllerStatus send_with_acknowledgement(PS2ControllerRegisters port, uint8
 
 PS2ControllerStatus init_ps2_keyboard()
 {
-    PS2_STATUS_CHECK(send_with_acknowledgement(PS2R_KEYBOARD, 0xF4));
+    PS2_STATUS_CHECK(send_with_acknowledgement(PS2R_KEYBOARD, (uint8_t[]){PS2KEYC_ENABLE_SCANNING}, 1));
+    PS2_STATUS_CHECK(send_with_acknowledgement(PS2R_KEYBOARD, (uint8_t[]){PS2KEYC_SET_LEDS, 0x00}, 2));
 
     return PS2_OK;
 }
@@ -81,6 +114,7 @@ KeyCode read_keycode_set_2(uint8_t *scanCode, uint8_t scanCodeLength)
 {
     bool isExtended = false, isReleased = false;
     uint16_t code;
+    KeyCode keyCode;
 
     switch (scanCodeLength)
     {
@@ -135,16 +169,19 @@ KeyCode read_keycode_set_2(uint8_t *scanCode, uint8_t scanCodeLength)
         break;
     }
 
-    return (KeyCode){
-        .Pressed = !isReleased,
-        .KeyCode = code,
-    };
+    keyCode.KeyCode = code;
+    keyCode.State = state;
+    bit_set(&keyCode.State, isReleased, keyStateReleasedBitmask);
+
+    return keyCode;
 }
 
-KeyCode read_sent_keycode()
+KeyCode read_sent_keycode(uint8_t firstByte)
 {
     static uint8_t scanCode[8];
-    uint8_t scanCodeLength = offload_ps2_output(scanCode, 8);
+
+    scanCode[0] = firstByte;
+    uint8_t scanCodeLength = offload_ps2_output(scanCode + 1, 7) + 1;
 
     return read_keycode_set_2(scanCode, scanCodeLength);
 }
