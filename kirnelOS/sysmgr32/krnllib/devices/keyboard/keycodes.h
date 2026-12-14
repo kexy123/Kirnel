@@ -1,5 +1,6 @@
 #pragma once
 
+#include "utils/bitfield.h"
 #include <stdint.h>
 
 /// @brief Keys that don't have a standard character form.
@@ -72,7 +73,7 @@ typedef enum : uint16_t
     KEY_KEYPAD_ENTER,
 
     KEY_SCROLL_LOCK,
-    KEY_NUMBERLOCK,
+    KEY_NUMBER_LOCK,
     KEY_PRINT_SCREEN,
 
     KEY_LEFT_GUI,
@@ -181,11 +182,38 @@ typedef enum : uint16_t
     KEY_TILDE = '~',
 } KeyCodeBasicLatin;
 
+/// @brief True if the key was released; otherwise false.
+BITFIELD_DEFINE(keyStateReleased);
+
+/// @brief True if SHIFT was held during the key; otherwise false.
+BITFIELD_DEFINE(keyStateShiftHeld);
+
+/// @brief True if CTRL was held during the key; otherwise false.
+BITFIELD_DEFINE(keyStateControlHeld);
+
+/// @brief True if ALT was held during the key; otherwise false.
+BITFIELD_DEFINE(keyStateAltHeld);
+
+/// @brief True if Caps Lock was on during the key; otherwise false.
+BITFIELD_DEFINE(keyStateCapsLockOn);
+
+/// @brief True if Scroll Lock was on during the key; otherwise false.
+BITFIELD_DEFINE(keyStateScrollLockOn);
+
+/// @brief True if Number Lock was on during the key; otherwise false.
+BITFIELD_DEFINE(keyStateNumberLockOn);
+
+/// @brief True if a super key was on during the key; otherwise false.
+BITFIELD_DEFINE(keyStateSuperKeyHeld); // Won't be used in this project's lifetime.
+
+/// @brief The state of the KeyCode.
+typedef uint8_t KeyCodeState;
+
 /// @brief A key code from keyboard input.
 typedef struct
 {
-    /// @brief True if the key was pressed; otherwise false if it was released.
-    bool Pressed;
+    /// @brief The state of the KeyCode object.
+    KeyCodeState State;
 
     /// @brief The key code or key event.
     uint16_t KeyCode;
