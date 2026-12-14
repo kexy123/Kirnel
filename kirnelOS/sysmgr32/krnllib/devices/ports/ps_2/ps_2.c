@@ -281,6 +281,9 @@ PS2ControllerStatus init_ps2_controller()
         return PS2_NO_PORTS_AVAILABLE_ERROR;
     }
 
+    // Reset the devices.
+    PS2_STATUS_CHECK(reset_ps2_devices());
+
     // Enable the devices and their interrupts.
     if (firstPortExists)
     {
@@ -296,9 +299,6 @@ PS2ControllerStatus init_ps2_controller()
     bit_set(&ps2Config, firstPortExists, ps2ConfigFirstPS2PortInterruptBitmask);
     bit_set(&ps2Config, secondPortExists, ps2ConfigSecondPS2PortInterruptBitmask);
     PS2_STATUS_CHECK(set_config_byte(ps2Config));
-
-    // Reset the devices.
-    PS2_STATUS_CHECK(reset_ps2_devices());
 
     return PS2_OK;
 }
