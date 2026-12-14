@@ -13,7 +13,7 @@ typedef union
     struct __attribute__((packed))
     {
         /// @brief The heap block is free.
-        unsigned Free : 1;
+        bool Free : 1;
     };
 
     /// @brief The raw bits of the heap flags.
